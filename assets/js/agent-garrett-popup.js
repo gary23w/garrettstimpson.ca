@@ -1,124 +1,84 @@
-const ENGAGED_MS = 45_000;
-const COOLDOWN_MS = 24 * 60 * 60 * 1000;
-const COOLDOWN_KEY = 'garrett-data-removal-popup-until';
+const ENTER_AFTER_MS = 1_200;
+const STAY_MS = 9_000;
+const LEAVE_MS = 600;
+const QUIET_KEY = 'garrett-data-removal-popup-until';
 
-function buildDialog(document, window, logo, href) {
-  const dialog = document.createElement('dialog');
-  dialog.className = 'garrett-removal-popup';
-  dialog.setAttribute('aria-labelledby', 'garrett-removal-popup-title');
-  dialog.setAttribute('aria-describedby', 'garrett-removal-popup-description');
-  dialog.innerHTML = `
-    <form method="dialog">
-      <div class="garrett-removal-popup-top">
-        <div class="garrett-removal-popup-brand">
-          <img width="36" height="36" alt="">
-          <span><strong>Agent Garrett</strong><small>Ad · Data removal</small></span>
-        </div>
-        <button class="garrett-removal-popup-close" aria-label="Close data removal offer" autofocus>×</button>
-      </div>
-      <div class="garrett-removal-popup-content">
-        <h2 id="garrett-removal-popup-title">Did you know that your data is for sale?</h2>
-        <p id="garrett-removal-popup-description">Right now, data brokers are buying and selling everything about you.</p>
-        <div class="garrett-removal-popup-actions">
-          <a class="garrett-removal-popup-start" rel="sponsored">Get help today</a>
-          <button>Keep browsing</button>
-        </div>
-      </div>
-    </form>`;
-
-  const close = () => dialog.close();
-  const action = dialog.querySelector('.garrett-removal-popup-start');
-  action.href = href;
-  action.addEventListener('click', close);
-  dialog.querySelector('img').src = logo;
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog) close();
-  });
-  window.addEventListener('pagehide', close);
-  dialog.addEventListener('close', () => {
-    window.removeEventListener('pagehide', close);
-    dialog.remove();
-  }, {once: true});
-  document.body.append(dialog);
-  return dialog;
+// How long the note stays away after it was last on screen.
+// outcome: 'left' (it went away on its own), 'closed' (the visitor closed it),
+// 'clicked' (the visitor followed the link).
+// Closed or clicked: away for 24 hours. Left on its own: it may show again on the next page.
+function quietMs(outcome) {
+  return outcome === 'left' ? 0 : 24 * 60 * 60 * 1000;
 }
 
-export function createDataRemovalPopup({document, window, logo, href, canShow = () => true}) {
-  if (window.top !== window || !window.HTMLDialogElement?.prototype.showModal) return () => {};
+function buildNote(document, logo, href) {
+  const note = document.createElement('aside');
+  note.className = 'garrett-removal-popup';
+  note.setAttribute('aria-label', 'Agent Garrett data removal ad');
+  note.innerHTML = `
+    <img width="28" height="28" alt="">
+    <div class="garrett-removal-popup-text">
+      <small>Ad · Agent Garrett</small>
+      <strong>Did you know your data is for sale?</strong>
+      <a class="garrett-removal-popup-start" rel="sponsored">Get help today</a>
+    </div>
+    <button type="button" class="garrett-removal-popup-close" aria-label="Close data removal ad">×</button>`;
+  note.querySelector('img').src = logo;
+  note.querySelector('a').href = href;
+  return note;
+}
 
-  let stopWaiting, dialog;
-  const foreground = () => document.visibilityState === 'visible' && document.hasFocus() && !document.prerendering;
-  const busy = () => document.fullscreenElement
-    || document.activeElement?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), iframe')
-    || document.querySelector('dialog[open], [aria-modal="true"], .d-modal, #reply-control.open, #reply-control.draft')
-    || Array.from(document.querySelectorAll('video[controls], audio[controls]')).some(media => !media.paused && !media.ended);
+export function createDataRemovalPopup({document, window, logo, href}) {
+  if (window.top !== window) return;
 
-  function cooldownElapsed() {
-    try { return !(Number(window.localStorage.getItem(COOLDOWN_KEY)) > Date.now()); }
-    catch { return false; }
+  function quiet() {
+    try { return Number(window.localStorage.getItem(QUIET_KEY)) > Date.now(); }
+    catch { return true; }
   }
 
-  return function setEligible(eligible) {
-    if (!eligible) {
-      stopWaiting?.();
-      if (dialog?.open) dialog.close();
-      return;
-    }
-    if (stopWaiting || dialog?.open || !cooldownElapsed()) return;
+  function show() {
+    if (quiet()) return;
+    const note = buildNote(document, logo, href);
+    let timer = null, gone = false;
 
-    const controller = new AbortController();
-    const {signal} = controller;
-    let engaged = false, remaining = ENGAGED_MS, timer = null, startedAt = 0;
-
-    function pause() {
-      if (timer === null) return;
+    function leave(outcome) {
+      if (gone) return;
+      gone = true;
       window.clearTimeout(timer);
-      timer = null;
-      remaining = Math.max(0, remaining - (window.performance.now() - startedAt));
+      try { window.localStorage.setItem(QUIET_KEY, String(Date.now() + quietMs(outcome))); }
+      catch { /* storage is off: the note simply shows again next time */ }
+      note.classList.remove('is-in');
+      window.setTimeout(() => note.remove(), LEAVE_MS);
     }
 
-    function resume() {
-      if (!engaged || timer !== null || !foreground()) return;
-      startedAt = window.performance.now();
-      timer = window.setTimeout(check, Math.ceil(remaining) || 750);
-    }
-
-    function check() {
-      pause();
-      if (!foreground()) return;
-      if (remaining > 0) { resume(); return; }
-      if (!canShow() || busy()) return;
-      stopWaiting();
-      // Recheck in case another tab showed the offer while this page waited.
-      if (!cooldownElapsed()) return;
-      try { window.localStorage.setItem(COOLDOWN_KEY, String(Date.now() + COOLDOWN_MS)); }
-      catch { return; }
-      dialog = buildDialog(document, window, logo, href);
-      dialog.showModal();
-    }
-
-    stopWaiting = () => {
-      pause();
-      controller.abort();
-      stopWaiting = null;
+    const hold = () => window.clearTimeout(timer);
+    const release = () => {
+      if (gone || note.matches(':hover, :focus-within')) return;
+      hold();
+      timer = window.setTimeout(() => leave('left'), STAY_MS);
     };
-    const engage = event => {
-      if (!event.isTrusted || !foreground()) return;
-      engaged = true;
-      resume();
-    };
-    for (const type of ['pointerdown', 'keydown', 'wheel']) {
-      window.addEventListener(type, engage, {signal, passive: true});
-    }
-    window.addEventListener('focus', resume, {signal});
-    window.addEventListener('blur', pause, {signal});
-    window.addEventListener('pageshow', resume, {signal});
-    window.addEventListener('pagehide', pause, {signal});
-    document.addEventListener('visibilitychange', () => {
-      if (foreground()) resume();
-      else pause();
-    }, {signal});
-  };
+
+    for (const type of ['pointerenter', 'focusin']) note.addEventListener(type, hold);
+    for (const type of ['pointerleave', 'focusout']) note.addEventListener(type, release);
+    note.querySelector('button').addEventListener('click', () => leave('closed'));
+    note.querySelector('a').addEventListener('click', () => leave('clicked'));
+
+    document.body.append(note);
+    // Two frames so the starting position is painted before the slide begins.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      note.classList.add('is-in');
+      release();
+    }));
+  }
+
+  // Count the entry delay only while the page is actually in view.
+  function whenVisible() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', whenVisible);
+    window.setTimeout(show, ENTER_AFTER_MS);
+  }
+  document.addEventListener('visibilitychange', whenVisible);
+  whenVisible();
 }
 
 const blogPopup = typeof document !== 'undefined' && document.querySelector('script[data-agent-garrett-popup-logo]');
@@ -128,5 +88,5 @@ if (blogPopup) {
     window,
     logo: blogPopup.dataset.agentGarrettPopupLogo,
     href: 'https://agent.garrettstimpson.ca/remove',
-  })(true);
+  });
 }
