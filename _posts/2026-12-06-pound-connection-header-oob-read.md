@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Nobody Wrote About This: One Quoted Character Kills Pound 4.17 to 4.23"
+title: "One Quoted Character Kills Pound 4.17 to 4.23"
 seo_title: "Pound Reverse Proxy Connection Header Crash (CVE-2026-142692), Without the Hype"
 date: 2026-12-06
 categories: [security, vuln, open-source]

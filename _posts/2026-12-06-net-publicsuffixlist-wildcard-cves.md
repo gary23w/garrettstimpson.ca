@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Nobody Wrote About This: The Perl Public Suffix Library That Got Wildcards Wrong"
+title: "The Perl Public Suffix Library That Got Wildcards Wrong"
 seo_title: "Net::PublicSuffixList Wildcard Bugs (CVE-2026-129977 family), Without the Hype"
 date: 2026-12-06
 categories: [security, vuln, open-source]
