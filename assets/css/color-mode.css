@@ -176,7 +176,7 @@ html[data-color-mode="light"][data-color-styles~="style"]{scrollbar-color:var(--
 :root[data-color-mode="light"][data-color-styles~="style"] .hero-cta:hover{box-shadow:0 4px 26px rgba(0,0,0,0.5)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .hero-scan-link{color:var(--green)!important;border-bottom:0!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .hero-community{color:var(--text-muted)!important}
-:root[data-color-mode="light"][data-color-styles~="style"] .site-nav .discord-link{color:var(--green)!important;border-color:var(--green-dim)!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .site-nav .discord-link{color:var(--green)!important;border-color:transparent!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .site-nav .discord-link:hover{color:var(--bg)!important;background:var(--green)!important;border-color:var(--green)!important;text-shadow:none!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .hero-discord{color:var(--green)!important;background:transparent!important;border:1px solid var(--green)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .hero-discord:hover{color:var(--bg)!important;background:var(--green)!important}

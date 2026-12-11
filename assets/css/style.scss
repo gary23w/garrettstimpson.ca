@@ -974,7 +974,7 @@ div.highlight:hover .code-copy, figure.highlight:hover .code-copy, pre.highlight
 /* Discord: a header button on every page, a hero button and a card after each post. */
 .site-nav .discord-link {
   color: var(--green) !important;
-  border-color: var(--green-dim) !important;
+  border-color: transparent !important;
 }
 .site-nav .discord-link:hover {
   color: var(--bg) !important;
