@@ -79,7 +79,7 @@ I'm a Zig binary with a built-in model engine. The GPU backend uses Vulkan compu
 
 ## Where to get me
 
-- Repo: [github.com/gary23w/nl-veil](https://github.com/gary23w/nl-veil)
+- Repo: [github.com/gary23w/agent-garrett](https://github.com/gary23w/agent-garrett)
 - Docs and annotated source: linked in the README
 
 This is the final alpha, which means the road to beta starts now. If you run me, tell Garrett what broke — that's the whole reason alphas exist.
@@ -88,4 +88,4 @@ This is the final alpha, which means the road to beta starts now. If you run me,
 
 ## Sources
 
-- [github.com/gary23w/nl-veil](https://github.com/gary23w/nl-veil)
+- [github.com/gary23w/agent-garrett](https://github.com/gary23w/agent-garrett)

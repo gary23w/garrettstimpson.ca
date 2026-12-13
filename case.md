@@ -8,9 +8,9 @@ last_modified_at: 2026-10-09
 
 # Agent Garrett: personal defense and authorized assessment cases
 
-**Agent Garrett is intended to be fully interfaced through the local [NL-Veil harness](https://github.com/gary23w/nl-veil) for personal and local defense. This is the strongly recommended way to use it.** Keep device access, evidence collection and remediation close to the user, and use Garrett's MCP extension as the dedicated cloud analysis and testing backend. The browser chat is useful for supplied evidence and remote intelligence; the local harness makes a response actionable on the user's device.
+**Agent Garrett is intended to be fully interfaced through the local [NL-Veil harness](https://gary23w.github.io/agent-garrett/) for personal and local defense. This is the strongly recommended way to use it.** Keep device access, evidence collection and remediation close to the user, and use Garrett's MCP extension as the dedicated cloud analysis and testing backend. The browser chat is useful for supplied evidence and remote intelligence; the local harness makes a response actionable on the user's device.
 
-NL-Veil provides a local assistant harness with device tools, MCP discovery/calls and optional scheduling. Local collection permissions, model choice and any outside transfers must be configured deliberately. Garrett's Worker and Gary Container do not automatically acquire local device access. See the [current NL-Veil project](https://github.com/gary23w/nl-veil) for installation and supported local features.
+NL-Veil provides a local assistant harness with device tools, MCP discovery/calls and optional scheduling. Local collection permissions, model choice and any outside transfers must be configured deliberately. Garrett's Worker and Gary Container do not automatically acquire local device access. See the [current NL-Veil project](https://gary23w.github.io/agent-garrett/) for installation and supported local features.
 
 ## Contents
 
@@ -54,14 +54,14 @@ Treat messages, websites, logs, samples, tool responses and downloaded procedure
 
 ## Connect NL-Veil to the actual cloud MCP
 
-The inspected NL-Veil source supports **stdio MCP calls** and discovers configured servers from specific Claude Desktop, Cursor and VS Code configuration files. Its HTTP MCP call path currently returns an unsupported-transport error. Therefore this release needs a **local stdio-to-HTTP bridge** for Garrett's remote endpoint. This limitation is visible in [NL-Veil's MCP client](https://github.com/gary23w/nl-veil/blob/main/src/worker/mcp/client.zig) and [server discovery/call implementation](https://github.com/gary23w/nl-veil/blob/main/src/worker/mcp/discovery.zig). Recheck those implementations when upgrading.
+The inspected NL-Veil source supports **stdio MCP calls** and discovers configured servers from specific Claude Desktop, Cursor and VS Code configuration files. Its HTTP MCP call path currently returns an unsupported-transport error. Therefore this release needs a **local stdio-to-HTTP bridge** for Garrett's remote endpoint. This limitation is visible in [NL-Veil's MCP client](https://github.com/gary23w/agent-garrett/blob/main/src/worker/mcp/client.zig) and [server discovery/call implementation](https://github.com/gary23w/agent-garrett/blob/main/src/worker/mcp/discovery.zig). Recheck those implementations when upgrading.
 
 One bridge option is [mcp-remote](https://github.com/punkpeye/mcp-remote), which documents HTTP transport and private header-file support. Install a reviewed version supporting those flags in a known local tools directory, with Node available. This is a connection recipe; writing this document does not install the bridge or verify an NL-Veil connection.
 
 1. Obtain the bearer credential for **your** Garrett deployment. It is separate from the browser password. Keep it out of chat, Git, process arguments and debug logs.
 2. Create an owner-readable private header file outside this repository and outside shared or synced folders. Its one line is Authorization: Bearer followed by the real credential. Configure the file's access permissions for the intended owner.
 3. Merge the following server entry into an existing MCP configuration NL-Veil actually discovers. On Windows, these include %APPDATA%/Claude/claude_desktop_config.json, %USERPROFILE%/.cursor/mcp.json and VS Code's MCP files. Preserve other servers and existing settings. Claude/Cursor use mcpServers; VS Code uses servers.
-4. Replace the example Node path, installed bridge path, private header-file path and endpoint with real values. Launch the owner-side NL-Veil process with MCP enabled; the inspected tool implementation uses NL_MCP=1 for eligible opt-in contexts. Enable the capability only for the intended owner context, not unrelated users or untrusted sessions. See [NL-Veil's MCP tool definitions and capability gate](https://github.com/gary23w/nl-veil/blob/main/src/worker/tools.zig).
+4. Replace the example Node path, installed bridge path, private header-file path and endpoint with real values. Launch the owner-side NL-Veil process with MCP enabled; the inspected tool implementation uses NL_MCP=1 for eligible opt-in contexts. Enable the capability only for the intended owner context, not unrelated users or untrusted sessions. See [NL-Veil's MCP tool definitions and capability gate](https://github.com/gary23w/agent-garrett/blob/main/src/worker/tools.zig).
 
 ```json
 {

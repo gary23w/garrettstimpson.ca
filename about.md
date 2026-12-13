@@ -31,7 +31,7 @@ Garrett publishes code as [gary23w on GitHub](https://github.com/gary23w). Secur
 
 - [Agent Garrett](https://agent.garrettstimpson.ca/), an evidence-led security operator for investigation, response, remediation, and verification workflows.
 - [shellDojo]({{ '/posts/2026/08/03/shell-dojo/' | relative_url }}), a blue-team training range built around realistic Linux and Windows incident evidence.
-- [NL-Veil](https://github.com/gary23w/nl-veil), the open-source agent interface used in Garrett's recorded cloud-attack and infostealer investigations.
+- [NL-Veil](https://gary23w.github.io/agent-garrett/), the open-source agent interface used in Garrett's recorded cloud-attack and infostealer investigations.
 
 The linked project pages provide the current implementation, demonstrations, and documentation.
 
