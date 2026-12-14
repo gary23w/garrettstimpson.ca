@@ -3,6 +3,7 @@ layout: post
 title: "A Data Broker Opt-Out Request Template You Can Follow Up On"
 seo_title: "Data Broker Opt-Out Request Template and Follow-Up"
 date: 2026-11-17 18:17:00 -0500
+last_modified_at: 2026-12-14
 author: Garrett Stimpson
 permalink: /posts/2026/11/17/data-broker-opt-out-request-template/
 categories: [agent-garrett, privacy]
@@ -18,6 +19,12 @@ When a people-search site gives you a confirmation number, save it next to the U
 Find the broker’s official opt-out form or privacy contact. Look for **Opt Out**, **Your Privacy Choices**, **Do Not Sell or Share**, or **Remove My Information** on its own site. Use the route it provides for removing a listing. If the form asks for a profile, give the exact URL and the name shown on the record. Save a separate URL for each duplicate. [FTC guide to people-search sites and opt-outs](https://consumer.ftc.gov/articles/what-know-about-people-search-sites-sell-your-information)
 
 For verification, start with the listing URL and the matching details the form asks for. If the broker asks for more, check its privacy policy and ask which fields it needs and whether it offers another way to verify. Use its official submission channel for any requested documents. [What to ask before uploading a photo ID]({% post_url 2026-11-19-data-broker-opt-out-id-verification %})
+
+### Can I use Hide My Email for replies?
+
+Yes, if you can send from the alias and receive replies there. Check the **From** field before sending. A new alias won’t help a broker find a record under an older address. Start with the listing URL. If you need to include an email for matching, use one the broker already knows. The recipient sees every address in the message.
+
+[See how Agent Garrett separates replies from record matching](https://agent.garrettstimpson.ca/help#help-faq-broker-email).
 
 ## Copy this data broker opt-out request
 

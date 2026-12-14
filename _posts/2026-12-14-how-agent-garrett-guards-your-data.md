@@ -49,6 +49,8 @@ Garrett can build your profile using your account and checkout emails. If you si
 
 **The [Privacy Pass](https://agent.garrettstimpson.ca/privacy#broker-data) works differently.** The batch you approve shares your signed permission, name, city, region, country and verified email with the listed brokers. Their replies go to your verified inbox. If you continue with Agent, Garrett handles replies to the new requests it sends under the ongoing service.
 
+**Using Hide My Email?** Follow the [open-source setup instructions](https://github.com/gary23w/f-ck_data_brokers#can-i-use-hide-my-email-for-broker-replies) if you send the letters yourself. If you use the managed service, the [Agent Garrett email FAQ](https://agent.garrettstimpson.ca/help#help-faq-broker-email) explains which inbox to check.
+
 ## How we decide who gets a letter
 
 Our [registry includes over 800 brokers](https://agent.garrettstimpson.ca/remove). I don’t want 800 companies getting your address just because we know how to reach them.

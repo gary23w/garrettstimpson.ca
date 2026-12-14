@@ -3,6 +3,7 @@ layout: post
 title: "A Data Broker Asked for Your ID. What Now?"
 seo_title: "When a Data Broker Asks for ID to Opt Out"
 date: 2026-11-19 10:16:00 -0500
+last_modified_at: 2026-12-14
 author: Garrett Stimpson
 permalink: /posts/2026/11/19/data-broker-opt-out-id-verification/
 categories: [agent-garrett, privacy]
@@ -20,6 +21,10 @@ Start from the site’s own privacy page and follow its link to the form. If a r
 A broker might offer to hide a public listing, stop selling or sharing the information, or delete records it holds. Figure out which action you want and look for that option by name. If the visible listing is your immediate concern, have its URL handy. It’s easier for a broker to match the right profile when it knows which page you mean.
 
 California makes one distinction especially clear. For a business covered by the CCPA, a request to opt out of sale or sharing can ask for information needed to carry it out. The business cannot require identity verification for that request. A request to delete data can involve identity verification, and California’s privacy regulator says businesses should use the minimum personal information needed for the request. If you’re seeing an ID upload, check which request the form is handling. [CalPrivacy guidance on verification and data minimization](https://privacy.ca.gov/wp-content/uploads/sites/357/2026/01/enfadvisory202401-1.pdf)
+
+## Can I use an alias for verification?
+
+A Hide My Email address can receive replies if forwarding is active. If the broker needs to verify control of the email already on a listing, a new alias won’t prove that. Ask whether you can confirm the existing address or identify the listing by its URL before offering more details. [How Agent Garrett handles ID requests](/posts/2026/12/14/how-agent-garrett-guards-your-data/#what-we-do-when-a-broker-demands-id).
 
 ## Ask whether the broker can verify the listing another way
 

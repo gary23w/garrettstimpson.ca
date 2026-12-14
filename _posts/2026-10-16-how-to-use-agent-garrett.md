@@ -3,7 +3,7 @@ layout: post
 title: "How to Use Agent Garrett: Plans, Automatic Protection and Video Guides"
 seo_title: "How to Use Agent Garrett: Current Dashboard Walkthroughs"
 date: 2026-10-16 09:00:00 -0400
-last_modified_at: 2026-11-10
+last_modified_at: 2026-12-14
 author: Garrett Stimpson
 permalink: /posts/2026/10/16/how-to-use-agent-garrett/
 categories: [agent-garrett, guides]
@@ -74,6 +74,12 @@ Request counts and removal counts are different. A prepared request, a submissio
 [Watch the short removal guide](https://agent.garrettstimpson.ca/help#help-video-02-data-removal).
 
 If your address shows up again after a broker opt-out, check the live listing and the search result separately. [How to remove your home address from Google]({% post_url 2026-11-17-remove-home-address-from-google %}).
+
+### Can I use Hide My Email for data removal?
+
+Yes, if the alias receives your verification codes. Before you approve removals, check the emails saved in **Data removal**. Your account and checkout emails can appear there. A new alias may miss a record under an older email, and a broker can see addresses included for matching.
+
+For ongoing requests, Garrett gives each case its own reply address. With Privacy Pass, the listed brokers see your verified email and reply directly to it. Keep forwarding on. [Read the email FAQ](https://agent.garrettstimpson.ca/help#help-faq-broker-email) or [compare two removal letters](/posts/2026/12/14/how-agent-garrett-guards-your-data/).
 
 ## 4. Investigate a suspicious message or scam
 

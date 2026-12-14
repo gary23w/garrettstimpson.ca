@@ -4,6 +4,7 @@ title: "I Open-Sourced My Data Broker Removal Tool So Nobody Has to Pay for Priv
 seo_title: "f*ck_data_brokers: A Free, Open-Source Data Broker Removal Tool"
 author: Garrett Stimpson
 date: 2026-11-26 14:00:00 -0500
+last_modified_at: 2026-12-14
 categories: [privacy, tools]
 tags: [data-brokers, privacy, open-source, opt-out, data-removal, python, agent-garrett]
 excerpt: "Removing your data from 600+ brokers normally costs a subscription. I open-sourced my removal tool so anyone who cannot afford that can still do it themselves, for free, on their own computer."
@@ -48,6 +49,12 @@ You get a menu. Walk down it. Tell it who you are, get the broker list, write th
 The tool translates it for you. "We received your request" means a robot said hello. "Please send your ID" means a seller of personal data is asking for more personal data, and the tool writes your refusal for you. "We cannot process this" means they refused and hoped you would go away, so it writes one more answer and then a final notice with seven days to act. After that it points you at the privacy regulator for your law and shows you how to file. Regulators read those.
 
 It will never send your street address, your birthday, or your ID. It will never click a link in a broker's email. It will never get past a CAPTCHA for you, and it will never tell you that you are deleted when all it knows is that a letter was sent. If you use an AI assistant with it, it is told to ask before sending anything and never invent your details.
+
+### Can I use Hide My Email for broker replies?
+
+You can use a separate address if you can send from it and receive replies there. Put it first in setup. Enter only the addresses you want searched under **Other emails brokers may have**. If you made the first address just for these requests, answer **yes** when asked. With only one address, the tool uses it for matching too.
+
+The broker sees the sender and any addresses in the letter. Check **From** before sending manually. For automatic sending, your email provider must allow the tool to send from the address you chose. [Read the setup FAQ](https://github.com/gary23w/f-ck_data_brokers#can-i-use-hide-my-email-for-broker-replies).
 
 ## The catch, and I will not pretend there is not one
 
