@@ -26,7 +26,7 @@ Vulnerability research, exploit breakdowns and malware analysis. The full text o
 
 ## Posts
 
-- [The CVE Star-Pivot: Engineering Visibility in the Age of Vulnerability Hunters](https://garrettstimpson.ca/posts/2026/12/14/the-cve-star-pivot/)
+- [The CVE Star-Pivot: Engineering Visibility via Vulnerability Hunters](https://garrettstimpson.ca/posts/2026/12/14/the-cve-star-pivot/)
 - [The Ultimate Reconnaissance Payload: Why Smart TV Telemetry is a Threat Actor's Dream](https://garrettstimpson.ca/posts/2026/12/14/lg-smart-tv-reconnaissance-payload/)
 - [IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE](https://garrettstimpson.ca/posts/2026/12/14/iis2bleed-cve-2026-145705-http-sys-range-overread/)
 - [How Agent Garrett Guards Your Data During Broker Opt-Outs](https://garrettstimpson.ca/posts/2026/12/14/how-agent-garrett-guards-your-data/): I gave Agent Garrett two fictional home addresses in Toronto. One removal letter included neither street address. The other included both. Here’s why, and what happens when a broker asks for even more.
