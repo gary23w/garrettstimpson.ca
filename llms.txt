@@ -26,6 +26,7 @@ Vulnerability research, exploit breakdowns and malware analysis. The full text o
 
 ## Posts
 
+- [The Ultimate Reconnaissance Payload: Why Smart TV Telemetry is a Threat Actor's Dream](https://garrettstimpson.ca/posts/2026/12/14/lg-smart-tv-reconnaissance-payload/)
 - [IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE](https://garrettstimpson.ca/posts/2026/12/14/iis2bleed-cve-2026-145705-http-sys-range-overread/)
 - [How Agent Garrett Guards Your Data During Broker Opt-Outs](https://garrettstimpson.ca/posts/2026/12/14/how-agent-garrett-guards-your-data/): I gave Agent Garrett two fictional home addresses in Toronto. One removal letter included neither street address. The other included both. Here’s why, and what happens when a broker asks for even more.
 - [7,000 Stars: Making History in the Fight Against Data Brokers](https://garrettstimpson.ca/posts/2026/12/14/f-ck-data-brokers-7k-milestone/): We just hit 7,000 stars on f-ck_data_brokers. This isn't just a metric; it's the first real, organized movement in the fight to protect personal privacy from the data broker industry.
