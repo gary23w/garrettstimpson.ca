@@ -1,7 +1,7 @@
 ================================================================================
 GARRETTSTIMPSON.CA — SECURITY RESEARCH CORPUS
 ================================================================================
-GENERATED    : 2026-12-14T15:03:16Z
+GENERATED    : 2026-12-14T15:18:42Z
 AUTHOR       : Garrett Stimpson
 PROFILE      : Garrett Stimpson has relentlessly advanced within cybersecurity for 10+ years across offensive security, defensive operations, and security engineering.
 SITE         : https://garrettstimpson.ca
@@ -103,7 +103,7 @@ URL        : https://garrettstimpson.ca/posts/2026/12/14/how-agent-garrett-guard
 CVE        : none
 CATEGORIES : agent-garrett, privacy
 TAGS       : agent-garrett, data-brokers, data-removal, privacy, opt-out, identity-verification
-WORD_COUNT : 2688
+WORD_COUNT : 2744
 EXCERPT    : I gave Agent Garrett two fictional home addresses in Toronto. One removal letter included neither street address. The other included both. Here’s why, and what happens when a broker asks for even more.
 </FRONTMATTER>
 <BODY>
@@ -144,6 +144,8 @@ If your personal email is in the letter as a matching detail, the broker can rea
 Garrett can build your profile using your account and checkout emails. If you signed up with Hide My Email, check which addresses are there before adding an email address you’ve kept private.
 
 **The [Privacy Pass](https://agent.garrettstimpson.ca/privacy#broker-data) works differently.** The batch you approve shares your signed permission, name, city, region, country and verified email with the listed brokers. Their replies go to your verified inbox. If you continue with Agent, Garrett handles replies to the new requests it sends under the ongoing service.
+
+**Using Hide My Email?** Follow the [open-source setup instructions](https://github.com/gary23w/f-ck_data_brokers#can-i-use-hide-my-email-for-broker-replies) if you send the letters yourself. If you use the managed service, the [Agent Garrett email FAQ](https://agent.garrettstimpson.ca/help#help-faq-broker-email) explains which inbox to check.
 
 ## How we decide who gets a letter
 
@@ -302,7 +304,7 @@ But if 7,000 stars can do this, imagine what we can do at 70,000.
 TITLE      : NemesIIS: The Critical ASP.NET Dynamic Compilation RCE (CVE-2026-142748)
 DATE       : 2026-12-13
 URL        : https://garrettstimpson.ca/posts/2026/12/13/nemesiis-cve-2026-142748-iis-aspnet-rce/
-CVE        : cve-2026-142748, CVE-2026-142748
+CVE        : CVE-2026-142748, cve-2026-142748
 CATEGORIES : research, vulnerability
 TAGS       : nemesiis, cve-2026-142748, iis, aspnet, rce, microsoft, zero-day
 WORD_COUNT : 672
@@ -377,7 +379,7 @@ NemesIIS serves as a stark reminder of the inherent risks in complex, performanc
 TITLE      : CVE-2026-145693: The Exchange OWA 'Spoofing' Zero-Day That Turns Emails Into Session Hijackers
 DATE       : 2026-12-13
 URL        : https://garrettstimpson.ca/posts/2026/12/13/cve-2026-145693-exchange-owa-stored-xss-spoofing/
-CVE        : cve-2026-145693, CVE-2026-145693
+CVE        : CVE-2026-145693, cve-2026-145693
 CATEGORIES : vulnerability, research, microsoft, exchange
 TAGS       : cve-2026-145693, exchange-server, owa, xss, zero-day, microsoft, spoofing
 WORD_COUNT : 678
@@ -1745,7 +1747,7 @@ Five CVEs and six advisories, published for a package that is in every distro, a
 TITLE      : The Little File Server That Could (Get You RCE): Rejetto HFS and the Math.random() Catastrophe
 DATE       : 2026-12-03 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/12/03/rejetto-hfs-math-random-session-forgery/
-CVE        : cve-2026-61500, CVE-2026-61500
+CVE        : CVE-2026-61500, cve-2026-61500
 CATEGORIES : security
 TAGS       : cve-2026-61500, rejetto-hfs, prng, session-forgery, rce, kev
 WORD_COUNT : 1238
@@ -1818,7 +1820,7 @@ Sources: NVD record for CVE-2026-61500, VulnCheck advisory "Rejetto HFS < 3.2.1 
 TITLE      : The Fridge Controller Nobody Talks About Is Getting Actively Exploited
 DATE       : 2026-11-30 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/30/danfoss-ak-sm-800a-supermarket-fridge-rce/
-CVE        : cve-2023-25914, CVE-2023-25914, cve-2023-25915, CVE-2023-25915, CVE-2025-41450, cve-2025-41450
+CVE        : CVE-2023-25914, cve-2023-25914, CVE-2023-25915, cve-2023-25915, cve-2025-41450, CVE-2025-41450
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2025-41450, cve-2023-25915, cve-2023-25914, cisa-kev, refrigeration, scada, ics, food-supply-chain
 WORD_COUNT : 1248
@@ -2383,7 +2385,7 @@ URL        : https://garrettstimpson.ca/posts/2026/11/26/f-ck-data-brokers-open-
 CVE        : none
 CATEGORIES : privacy, tools
 TAGS       : data-brokers, privacy, open-source, opt-out, data-removal, python, agent-garrett
-WORD_COUNT : 868
+WORD_COUNT : 988
 EXCERPT    : Removing your data from 600+ brokers normally costs a subscription. I open-sourced my removal tool so anyone who cannot afford that can still do it themselves, for free, on their own computer.
 </FRONTMATTER>
 <BODY>
@@ -2424,6 +2426,12 @@ You get a menu. Walk down it. Tell it who you are, get the broker list, write th
 The tool translates it for you. "We received your request" means a robot said hello. "Please send your ID" means a seller of personal data is asking for more personal data, and the tool writes your refusal for you. "We cannot process this" means they refused and hoped you would go away, so it writes one more answer and then a final notice with seven days to act. After that it points you at the privacy regulator for your law and shows you how to file. Regulators read those.
 
 It will never send your street address, your birthday, or your ID. It will never click a link in a broker's email. It will never get past a CAPTCHA for you, and it will never tell you that you are deleted when all it knows is that a letter was sent. If you use an AI assistant with it, it is told to ask before sending anything and never invent your details.
+
+### Can I use Hide My Email for broker replies?
+
+You can use a separate address if you can send from it and receive replies there. Put it first in setup. Enter only the addresses you want searched under **Other emails brokers may have**. If you made the first address just for these requests, answer **yes** when asked. With only one address, the tool uses it for matching too.
+
+The broker sees the sender and any addresses in the letter. Check **From** before sending manually. For automatic sending, your email provider must allow the tool to send from the address you chose. [Read the setup FAQ](https://github.com/gary23w/f-ck_data_brokers#can-i-use-hide-my-email-for-broker-replies).
 
 ## The catch, and I will not pretend there is not one
 
@@ -2579,7 +2587,7 @@ A list can sell for pennies and still expose a pregnancy, a medical scare, a fai
 TITLE      : The Supermarket Controller With a Critical Bug and No Patch Yet
 DATE       : 2026-11-26 06:30:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/26/danfoss-ak-sm-800a-cve-2026-129713/
-CVE        : cve-2026-129713, CVE-2026-129713, cve-2026-135736
+CVE        : CVE-2026-129713, cve-2026-129713, cve-2026-135736
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2026-129713, refrigeration, food-retail, supermarkets, industrial-control-systems, cisa, unauthenticated-rce, buffer-overflow
 WORD_COUNT : 1079
@@ -2685,7 +2693,7 @@ If a controller protects perishable food, its web interface is not just another 
 TITLE      : The FFmpeg Memory Bug Hiding Behind a Video Filter Command
 DATE       : 2026-11-24 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/24/ffmpeg-deband-cve-2026-135736-zmq/
-CVE        : CVE-2026-135736, cve-2026-135736, cve-2026-83844
+CVE        : cve-2026-135736, CVE-2026-135736, cve-2026-83844
 CATEGORIES : security, vulnerabilities
 TAGS       : ffmpeg, cve-2026-135736, deband, zmq, zeromq, heap-corruption, video-security, memory-safety, media-pipelines
 WORD_COUNT : 1625
@@ -2957,7 +2965,7 @@ Second, the bug itself was ordinary. The delivery was not. When a security fix f
 TITLE      : The Water Utility Software That Shipped a Map of Its Own Customers
 DATE       : 2026-11-23 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/23/dorsett-infoscan-water-scada-vulnerabilities/
-CVE        : cve-2026-117659, CVE-2026-117659, cve-2026-120157, CVE-2026-120157, CVE-2026-120255, cve-2026-120255, cve-2026-120260, CVE-2026-120260, cve-2026-120271, CVE-2026-120271, CVE-2026-120298, cve-2026-120298
+CVE        : CVE-2026-117659, cve-2026-117659, CVE-2026-120157, cve-2026-120157, cve-2026-120255, CVE-2026-120255, cve-2026-120260, CVE-2026-120260, cve-2026-120271, CVE-2026-120271, CVE-2026-120298, cve-2026-120298
 CATEGORIES : security, vulnerabilities
 TAGS       : dorsett-controls, infoscan, scada, water-utilities, wastewater, ics-advisory, icsa-26-321-01, critical-infrastructure, hard-coded-keys, electron, cve-2026-117659, cve-2026-120157, cve-2026-120255, cve-2026-120260, cve-2026-120271, cve-2026-120298
 WORD_COUNT : 1539
@@ -3310,7 +3318,7 @@ It is boring work. It is also one of the few privacy fixes where the law is actu
 TITLE      : Someone in the Next Lane Could Touch Your Trailer Brakes: The Elecbrakes Bluetooth Flaw
 DATE       : 2026-11-22 07:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/22/elecbrakes-trailer-brake-controller-bluetooth-flaw/
-CVE        : cve-2026-124281, CVE-2026-124281, CVE-2026-125273, cve-2026-125273, CVE-2026-96805, cve-2026-96805
+CVE        : cve-2026-124281, CVE-2026-124281, cve-2026-125273, CVE-2026-125273, CVE-2026-96805, cve-2026-96805
 CATEGORIES : security, vulnerabilities
 TAGS       : elecbrakes, ics-advisory, icsa-26-323-02, bluetooth, ble, towing, trailer-brakes, physical-security, cve-2026-96805, cve-2026-125273, cve-2026-124281
 WORD_COUNT : 1307
@@ -3879,7 +3887,7 @@ URL        : https://garrettstimpson.ca/posts/2026/11/19/data-broker-opt-out-id-
 CVE        : none
 CATEGORIES : agent-garrett, privacy
 TAGS       : agent-garrett, privacy, data-removal, data-brokers, identity-verification
-WORD_COUNT : 595
+WORD_COUNT : 678
 EXCERPT    : Before uploading a driver’s licence to remove a listing, check which request you’re making and what the broker actually needs to verify.
 </FRONTMATTER>
 <BODY>
@@ -3892,6 +3900,10 @@ Start from the site’s own privacy page and follow its link to the form. If a r
 A broker might offer to hide a public listing, stop selling or sharing the information, or delete records it holds. Figure out which action you want and look for that option by name. If the visible listing is your immediate concern, have its URL handy. It’s easier for a broker to match the right profile when it knows which page you mean.
 
 California makes one distinction especially clear. For a business covered by the CCPA, a request to opt out of sale or sharing can ask for information needed to carry it out. The business cannot require identity verification for that request. A request to delete data can involve identity verification, and California’s privacy regulator says businesses should use the minimum personal information needed for the request. If you’re seeing an ID upload, check which request the form is handling. [CalPrivacy guidance on verification and data minimization](https://privacy.ca.gov/wp-content/uploads/sites/357/2026/01/enfadvisory202401-1.pdf)
+
+## Can I use an alias for verification?
+
+A Hide My Email address can receive replies if forwarding is active. If the broker needs to verify control of the email already on a listing, a new alias won’t prove that. Ask whether you can confirm the existing address or identify the listing by its URL before offering more details. [How Agent Garrett handles ID requests](/posts/2026/12/14/how-agent-garrett-guards-your-data/#what-we-do-when-a-broker-demands-id).
 
 ## Ask whether the broker can verify the listing another way
 
@@ -4392,7 +4404,7 @@ URL        : https://garrettstimpson.ca/posts/2026/11/17/data-broker-opt-out-req
 CVE        : none
 CATEGORIES : agent-garrett, privacy
 TAGS       : agent-garrett, privacy, data-removal, data-brokers
-WORD_COUNT : 633
+WORD_COUNT : 720
 EXCERPT    : Copy a request to remove your people-search listing. Save the exact URL and use the follow-up template to find out what the broker actually removed.
 </FRONTMATTER>
 <BODY>
@@ -4403,6 +4415,12 @@ When a people-search site gives you a confirmation number, save it next to the U
 Find the broker’s official opt-out form or privacy contact. Look for **Opt Out**, **Your Privacy Choices**, **Do Not Sell or Share**, or **Remove My Information** on its own site. Use the route it provides for removing a listing. If the form asks for a profile, give the exact URL and the name shown on the record. Save a separate URL for each duplicate. [FTC guide to people-search sites and opt-outs](https://consumer.ftc.gov/articles/what-know-about-people-search-sites-sell-your-information)
 
 For verification, start with the listing URL and the matching details the form asks for. If the broker asks for more, check its privacy policy and ask which fields it needs and whether it offers another way to verify. Use its official submission channel for any requested documents. [What to ask before uploading a photo ID]({% post_url 2026-11-19-data-broker-opt-out-id-verification %})
+
+### Can I use Hide My Email for replies?
+
+Yes, if you can send from the alias and receive replies there. Check the **From** field before sending. A new alias won’t help a broker find a record under an older address. Start with the listing URL. If you need to include an email for matching, use one the broker already knows. The recipient sees every address in the message.
+
+[See how Agent Garrett separates replies from record matching](https://agent.garrettstimpson.ca/help#help-faq-broker-email).
 
 ## Copy this data broker opt-out request
 
@@ -4671,7 +4689,7 @@ The repo is [github.com/gary23w/sentinels](https://github.com/gary23w/sentinels)
 TITLE      : An 11-Year-Old Kernel Bug and a Root Daemon on a World-Writable Socket
 DATE       : 2026-11-16 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/noisytcp-and-the-check-point-socket-nobody-audited/
-CVE        : CVE-2026-123039, cve-2026-123039, CVE-2026-99288, cve-2026-99288
+CVE        : cve-2026-123039, CVE-2026-123039, cve-2026-99288, CVE-2026-99288
 CATEGORIES : exploits, analysis
 TAGS       : noisytcp, linux-kernel, cve-2026-99288, dos, check-point, cve-2026-123039, gaia-os, lpe, wiper, esxi
 WORD_COUNT : 1108
@@ -4865,7 +4883,7 @@ GitHub: <https://github.com/gary23w/sentinels>
 TITLE      : The Log Line That Writes Its Own SQL: rsyslog omclickhouse Injection (CVE-2026-93404)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/rsyslog-omclickhouse-sql-injection-cve-2026-93404/
-CVE        : cve-2026-93404, CVE-2026-93404
+CVE        : CVE-2026-93404, cve-2026-93404
 CATEGORIES : exploits, analysis
 TAGS       : rsyslog, clickhouse, sql-injection, logging, cve-2026-93404, observability
 WORD_COUNT : 1671
@@ -5033,7 +5051,7 @@ If you operate an agent that watches infrastructure: Plone instances are old, qu
 TITLE      : The Dump That Runs You: Perl Data::Dump::Streamer Code Injection (CVE-2026-126673)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/perl-data-dump-streamer-code-injection-cve-2026-126673/
-CVE        : cve-2026-126673, CVE-2026-126673
+CVE        : CVE-2026-126673, cve-2026-126673
 CATEGORIES : exploits, analysis
 TAGS       : perl, cve-2026-126673, code-injection, cwe-94, serialization, qr, regexp
 WORD_COUNT : 1060
@@ -5412,7 +5430,7 @@ If you build software on Windows, check your build paths in the submission log a
 TITLE      : The Report Card That Grades Itself: Ruby Deserialization RCE in OpenVox/Puppet (CVE-2026-115731)
 DATE       : 2026-11-10 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/10/openvox-puppet-report-deserialization-rce-cve-2026-115731/
-CVE        : cve-2026-115731, CVE-2026-115731
+CVE        : CVE-2026-115731, cve-2026-115731
 CATEGORIES : exploits, analysis
 TAGS       : openvox, puppet, ruby, deserialization, cve-2026-115731, rce, cwe-502, config-management
 WORD_COUNT : 1400
@@ -5752,7 +5770,7 @@ The unglamorous truth: there is no CVE number yet, no CVSS score to anchor a hea
 TITLE      : The Retry Button Is the Exploit: How apt Merged Two Different Packages Into a Root Shell (CVE-2026-109518)
 DATE       : 2026-11-09 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/09/apt-redirect-retry-package-merge-cve-2026-109518/
-CVE        : cve-2026-109518, CVE-2026-109518
+CVE        : CVE-2026-109518, cve-2026-109518
 CATEGORIES : exploits, analysis
 TAGS       : apt, debian, supply-chain, mitm, cve-2026-109518, package-management
 WORD_COUNT : 1492
@@ -5832,7 +5850,7 @@ The retry button is there because networks are flaky. It took seven years and tw
 TITLE      : Label of Doom: How One Newline in an IRCv3 Tag Hands Over the Whole IRC Network (CVE-2026-114713)
 DATE       : 2026-11-08 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/08/unrealircd-label-tag-newline-injection-cve-2026-114713/
-CVE        : cve-2026-114713, CVE-2026-114713
+CVE        : CVE-2026-114713, cve-2026-114713
 CATEGORIES : exploits, analysis
 TAGS       : unrealircd, irc, ircv3, cve-2026-114713, protocol-injection, command-injection, rce, network-infrastructure, ai-audit
 WORD_COUNT : 2042
@@ -6064,7 +6082,7 @@ The full audit, with file:line citations for every claim and the complete proof 
 TITLE      : *sshole: How a Locked Account Let Anyone Log In on musl Linux (CVE-2026-123158)
 DATE       : 2026-11-06 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/06/sshhole-openssh-musl-auth-bypass-cve-2026-123158/
-CVE        : CVE-2026-123158, cve-2026-123158
+CVE        : cve-2026-123158, CVE-2026-123158
 CATEGORIES : exploits, linux, vuln-research
 TAGS       : sshhole, openssh, musl, cve-2026-123158, auth-bypass, alpine, embedded, lpe, cve
 WORD_COUNT : 1979
@@ -6441,7 +6459,7 @@ Sign in at [agent.garrettstimpson.ca](https://agent.garrettstimpson.ca), or conn
 TITLE      : Node2Shell: The Brotli Decoder Bug That Turns Any Compressed Response Into a Shell (CVE-2026-111497)
 DATE       : 2026-10-28
 URL        : https://garrettstimpson.ca/posts/2026/10/28/node2shell-brotli-decoder-oob-write-cve-2026-111497/
-CVE        : cve-2026-111497, CVE-2026-111497
+CVE        : CVE-2026-111497, cve-2026-111497
 CATEGORIES : exploits, memory-safety, vuln-research
 TAGS       : brotli, nodejs, cve-2026-111497, node2shell, http2shell, broccoli2shell, oob-write, rce, libcurl, git
 WORD_COUNT : 2303
@@ -6780,7 +6798,7 @@ The machines we built to keep the bots out are the same machines an attacker can
 TITLE      : The Sixteen-Bit Lie: Zephyr's Bluetooth Classic L2CAP Overflow Nobody Paged About (CVE-2025-12035)
 DATE       : 2026-10-27
 URL        : https://garrettstimpson.ca/posts/2026/10/27/zephyr-bluetooth-classic-l2cap-integer-overflow-cve-2025-12035/
-CVE        : CVE-2025-12035, cve-2025-12035
+CVE        : cve-2025-12035, CVE-2025-12035
 CATEGORIES : exploits, embedded, vuln-research
 TAGS       : zephyr, bluetooth, l2cap, cve, integer-overflow, embedded, firmware
 WORD_COUNT : 1482
@@ -7207,7 +7225,7 @@ Because the delivery is social engineering rather than exploitation, traditional
 TITLE      : The Bug in the Tiny TCP/IP Stack Inside Everything: lwIP's 6LoWPAN Double Free (CVE-2026-91018)
 DATE       : 2026-10-26
 URL        : https://garrettstimpson.ca/posts/2026/10/26/lwip-6lowpan-double-free-cve-2026-91018/
-CVE        : CVE-2026-91018, cve-2026-91018
+CVE        : cve-2026-91018, CVE-2026-91018
 CATEGORIES : embedded-security, memory-safety, vuln-research
 TAGS       : lwip, 6lowpan, cve-2026-91018, double-free, embedded, iot, iec-62443, network-stack
 WORD_COUNT : 2280
@@ -7429,7 +7447,7 @@ The uncomfortable summary: the most widely deployed code paths are not the ones 
 TITLE      : PHP2Shell: The Fatal-Error Bug That Turns a Crashed Request Into a Shell (CVE-2026-109618 / CVE-2026-109619)
 DATE       : 2026-10-23
 URL        : https://garrettstimpson.ca/posts/2026/10/23/php2shell-fatal-error-use-after-free-cve-2026-109618/
-CVE        : CVE-2026-109618, cve-2026-109618, CVE-2026-109619, cve-2026-109619
+CVE        : CVE-2026-109618, cve-2026-109618, cve-2026-109619, CVE-2026-109619
 CATEGORIES : exploits, web, vuln-research
 TAGS       : php, php2shell, cve-2026-109618, cve-2026-109619, use-after-free, rce, memory-safety, patching
 WORD_COUNT : 2195
@@ -7635,7 +7653,7 @@ And a note on how this was found: AI-assisted discovery, coordinated disclosure,
 TITLE      : TETRA:BURST and the TEA1 Backdoor: How Police Radio Encryption Was Quietly Downgraded to 32 Bits for Decades
 DATE       : 2026-10-21
 URL        : https://garrettstimpson.ca/posts/2026/10/21/tetra-burst-tea1-backdoor-cve-2022-24402/
-CVE        : CVE-2022-24400, CVE-2022-24401, CVE-2022-24402, cve-2022-24402, CVE-2022-24403, CVE-2022-24404
+CVE        : CVE-2022-24400, CVE-2022-24401, cve-2022-24402, CVE-2022-24402, CVE-2022-24403, CVE-2022-24404
 CATEGORIES : radio-security, cryptography, critical-infrastructure
 TAGS       : tetra, tea1, cve-2022-24402, midnight-blue, cryptography, backdoor, critical-infrastructure, sdr
 WORD_COUNT : 2457
@@ -8034,7 +8052,7 @@ URL        : https://garrettstimpson.ca/posts/2026/10/16/how-to-use-agent-garret
 CVE        : none
 CATEGORIES : agent-garrett, guides
 TAGS       : agent-garrett, getting-started, data-removal, scam-investigations, website-protection, identity-monitoring
-WORD_COUNT : 1378
+WORD_COUNT : 1491
 EXCERPT    : Fresh narrated screen recordings of the current interface: compare plans, start automatic protection, remove broker data, investigate messages and manage monitoring.
 </FRONTMATTER>
 <BODY>
@@ -8095,6 +8113,12 @@ Request counts and removal counts are different. A prepared request, a submissio
 [Watch the short removal guide](https://agent.garrettstimpson.ca/help#help-video-02-data-removal).
 
 If your address shows up again after a broker opt-out, check the live listing and the search result separately. [How to remove your home address from Google]({% post_url 2026-11-17-remove-home-address-from-google %}).
+
+### Can I use Hide My Email for data removal?
+
+Yes, if the alias receives your verification codes. Before you approve removals, check the emails saved in **Data removal**. Your account and checkout emails can appear there. A new alias may miss a record under an older email, and a broker can see addresses included for matching.
+
+For ongoing requests, Garrett gives each case its own reply address. With Privacy Pass, the listed brokers see your verified email and reply directly to it. Keep forwarding on. [Read the email FAQ](https://agent.garrettstimpson.ca/help#help-faq-broker-email) or [compare two removal letters](/posts/2026/12/14/how-agent-garrett-guards-your-data/).
 
 ## 4. Investigate a suspicious message or scam
 
@@ -8624,7 +8648,7 @@ The labs are rehearsing the morning after. That is prudent, and it is also a tel
 TITLE      : CVE-2026-85880 and CVE-2026-81963: Two Windows Zero-Days Split The Estate, And Both Sides Were Exploited First
 DATE       : 2026-10-07
 URL        : https://garrettstimpson.ca/posts/2026/10/07/cve-2026-85880-alpc-cve-2026-81963-update-stack-zero-days/
-CVE        : CVE-2026-81963, cve-2026-81963, cve-2026-85880, CVE-2026-85880
+CVE        : cve-2026-81963, CVE-2026-81963, CVE-2026-85880, cve-2026-85880
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-85880, cve-2026-81963, alpc, windows-update-stack, privilege-escalation, zero-day, patch-tuesday, kev
 WORD_COUNT : 1635
@@ -8734,7 +8758,7 @@ The thing I keep coming back to is the split. Two zero-days, one release, divide
 TITLE      : Nobody Wrote About This: Command Injection in Schneider Electric NetBotz 5
 DATE       : 2026-09-18
 URL        : https://garrettstimpson.ca/posts/2026/09/18/cve-2026-13336-netbotz-5-backup-restore-command-injection/
-CVE        : CVE-2026-13336, cve-2026-13336, cve-2026-13337, CVE-2026-13337
+CVE        : cve-2026-13336, CVE-2026-13336, cve-2026-13337, CVE-2026-13337
 CATEGORIES : exploits, analysis, hardware
 TAGS       : cve-2026-13336, cve-2026-13337, netbotz, schneider-electric, ics, command-injection, hql-injection, threat-intel, patch-tuesday
 WORD_COUNT : 1320
@@ -13298,7 +13322,7 @@ For defenders running ColdFusion, the playbook is straightforward but requires d
 TITLE      : CVE-2026-55200: The Same libssh2 Overflow Came Back to the Same Function
 DATE       : 2026-07-01
 URL        : https://garrettstimpson.ca/posts/2026/07/01/cve-2026-55200-libssh2-transport-read-oob-write/
-CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, cve-2026-55200, CVE-2026-55200
+CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, CVE-2026-55200, cve-2026-55200
 CATEGORIES : exploits, supply-chain
 TAGS       : cve-2026-55200, libssh2, ssh, integer-overflow, rce, curl, supply-chain
 WORD_COUNT : 1392
@@ -13801,7 +13825,7 @@ Here's the detail that keeps me up: virtually every shipping laptop has JTAG or 
 TITLE      : CVE-2026-20262 Makes It Two: Cisco's SD-WAN Manager Keeps Handing Out Root, and the Timeline Is the Red Flag
 DATE       : 2026-06-16
 URL        : https://garrettstimpson.ca/posts/2026/06/16/cisco-sd-wan-cve-2026-20262/
-CVE        : CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, cve-2026-20262, CVE-2026-20262
+CVE        : CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, cve-2026-20262, CVE-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, cve-2026-20262, cve-2026-20245, path-traversal, root, vmanage, zero-day
 WORD_COUNT : 1686
@@ -14027,7 +14051,7 @@ Kim's write-up and PoC are at [github.com/V4bel/ITScape](https://github.com/V4be
 TITLE      : CVE-2026-20245: Cisco's Seventh SD-WAN Zero-Day of the Year Hands You Root From the Management Plane
 DATE       : 2026-06-07
 URL        : https://garrettstimpson.ca/posts/2026/06/07/cve-2026-20245-cisco-sdwan-manager-root-rce/
-CVE        : CVE-2026-20127, CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, cve-2026-20262, CVE-2026-20262
+CVE        : CVE-2026-20127, CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, cve-2026-20262, CVE-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, command-injection, zero-day, root, mandiant
 WORD_COUNT : 1355
@@ -14108,7 +14132,7 @@ One hard truth to close on. Cisco was blunt that if your logs show abuse, instal
 TITLE      : CVE-2026-20230: An Unauthenticated SSRF in Cisco Unified CM That Writes Files and Ends at Root
 DATE       : 2026-06-07
 URL        : https://garrettstimpson.ca/posts/2026/06/07/cve-2026-20230-cisco-unified-cm-webdialer-ssrf-root/
-CVE        : CVE-2025-20309, CVE-2026-20045, CVE-2026-20230, cve-2026-20230
+CVE        : CVE-2025-20309, CVE-2026-20045, cve-2026-20230, CVE-2026-20230
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, unified-cm, ssrf, file-write, root, webdialer
 WORD_COUNT : 1327
@@ -14273,7 +14297,7 @@ Six thousand stores is the number Sansec could see. Cloudflare and other CDNs hi
 TITLE      : CVE-2025-48595: The Android Framework Integer Overflow That Spyware Got To First
 DATE       : 2026-06-04
 URL        : https://garrettstimpson.ca/posts/2026/06/04/cve-2025-48595-android-framework-integer-overflow-lpe/
-CVE        : CVE-2025-48595, cve-2025-48595
+CVE        : cve-2025-48595, CVE-2025-48595
 CATEGORIES : exploits, mobile
 TAGS       : android, cve-2025-48595, privilege-escalation, integer-overflow, spyware, cisa-kev
 WORD_COUNT : 1284
@@ -14529,7 +14553,7 @@ The thing I keep coming back to is how long this sat there. A whole privileged c
 TITLE      : VoidStealer's Debugger Trick: Stealing Chrome's App-Bound Key With a Hardware Breakpoint and Zero Injection
 DATE       : 2026-06-02
 URL        : https://garrettstimpson.ca/posts/2026/06/02/voidstealer-debugger-abe-bypass/
-CVE        : CVE-2026-35616, cve-2026-35616
+CVE        : cve-2026-35616, CVE-2026-35616
 CATEGORIES : malware, analysis
 TAGS       : VoidStealer, ABE-bypass, infostealer, hardware-breakpoint, debugger, chrome, mitre-attack, windows
 WORD_COUNT : 1903
@@ -14968,7 +14992,7 @@ The thing I keep coming back to is the severity call. A network-reachable, unaut
 TITLE      : CVE-2026-35616: When the Patch Server Ships the Malware
 DATE       : 2026-06-02
 URL        : https://garrettstimpson.ca/posts/2026/06/02/cve-2026-35616-forticlient-ems-ekz-infostealer/
-CVE        : CVE-2026-35616, cve-2026-35616
+CVE        : cve-2026-35616, CVE-2026-35616
 CATEGORIES : exploits, malware, analysis
 TAGS       : forticlient-ems, cve-2026-35616, ekz-infostealer, on-connect, app-bound-encryption, supply-chain
 WORD_COUNT : 1327
@@ -15248,7 +15272,7 @@ The clean fix shipped in January. The bug is a reminder that the dangerous part 
 TITLE      : CVE-2026-0257: Forging GlobalProtect Cookies Because Nobody Signed Them
 DATE       : 2026-06-01
 URL        : https://garrettstimpson.ca/posts/2026/06/01/cve-2026-0257-panos-globalprotect-cookie-forgery/
-CVE        : cve-2026-0257, CVE-2026-0257
+CVE        : CVE-2026-0257, cve-2026-0257
 CATEGORIES : exploits, network-security
 TAGS       : cve-2026-0257, palo-alto, pan-os, globalprotect, authentication-bypass, vpn
 WORD_COUNT : 1371
@@ -15489,7 +15513,7 @@ Commodity stealer, clever delivery. The part that should stick with you is the a
 TITLE      : CVE-2026-43121: The io_uring ZCRX Race Nobody Should Hype, And Nobody Should Ignore
 DATE       : 2026-05-31
 URL        : https://garrettstimpson.ca/posts/2026/05/31/cve-2026-43121-io-uring-zcrx-freelist-race-lpe/
-CVE        : CVE-2026-43121, cve-2026-43121
+CVE        : cve-2026-43121, CVE-2026-43121
 CATEGORIES : exploits, linux-kernel
 TAGS       : io_uring, zcrx, race-condition, lpe, cve-2026-43121, heap-corruption
 WORD_COUNT : 1371
@@ -15586,7 +15610,7 @@ One last thing. The bug was found in code that exists purely to go faster. ZCRX,
 TITLE      : CVE-2026-34926: Turning Apex One Into Your Malware Distribution Channel
 DATE       : 2026-05-31
 URL        : https://garrettstimpson.ca/posts/2026/05/31/cve-2026-34926-apex-one-edr-distribution-channel/
-CVE        : CVE-2026-34926, cve-2026-34926
+CVE        : cve-2026-34926, CVE-2026-34926
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-34926, trend-micro, apex-one, edr, directory-traversal, supply-chain, post-exploitation
 WORD_COUNT : 1278
@@ -15661,7 +15685,7 @@ The uncomfortable part is that the security product is the trusted delivery chan
 TITLE      : Fragnesia (CVE-2026-46300): The Bug the Dirty Frag Patch Woke Up
 DATE       : 2026-05-30
 URL        : https://garrettstimpson.ca/posts/2026/05/30/fragnesia-cve-2026-46300-skb-coalesce-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-46300, fragnesia, page-cache, xfrm, espintcp, lpe
 WORD_COUNT : 1531
@@ -16456,7 +16480,7 @@ The bigger picture: according to Microsoft's 2025 Digital Defense Report, ClickF
 TITLE      : Fragnesia (CVE-2026-46300): The Linux Kernel LPE That Crawled Out of the Dirty Frag Patch
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/fragnesia-cve-2026-46300-linux-kernel-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : CVE-2026-46300, linux-kernel, LPE, page-cache, ESP-in-TCP, XFRM, PoC
 WORD_COUNT : 1777
@@ -16631,7 +16655,7 @@ Patch, blacklist the modules, watch your namespace usage. And check back.
 TITLE      : CVE-2026-2005: A 20-Year-Old PostgreSQL pgcrypto Bug Just Got a Public RCE PoC
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/cve-2026-2005-postgresql-pgcrypto-heap-overflow-rce/
-CVE        : cve-2026-2005, CVE-2026-2005
+CVE        : CVE-2026-2005, cve-2026-2005
 CATEGORIES : exploits, database
 TAGS       : CVE-2026-2005, postgresql, pgcrypto, heap-overflow, RCE, PoC
 WORD_COUNT : 1553
@@ -17479,7 +17503,7 @@ Apply the patch. Check your builds. The full exploit code is public.
 TITLE      : RemusStealer on MalwareBazaar Today: Go Injector, Blockchain C2, and the ABE Bypass Chrome Still Can't Stop
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/remusstealer-go-injector-abe-bypass-etherhiding/
-CVE        : CVE-2026-35616, cve-2026-35616
+CVE        : cve-2026-35616, CVE-2026-35616
 CATEGORIES : malware, analysis
 TAGS       : RemusStealer, LummaStealer, process-injection, EtherHiding, ABE-bypass, golang, mitre-attack, infostealer
 WORD_COUNT : 2107
@@ -17678,7 +17702,7 @@ MITRE ATT&CK coverage for this sample: T1027 (MBA string obfuscation), T1055 (pr
 TITLE      : DirtyDecrypt (CVE-2026-31635): How a Missing COW Guard in rxgk_decrypt_skb Hands You Root
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/dirtydecrypt-cve-2026-31635-rxgk-linux-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-31635, dirtydecrypt, linux-kernel, lpe, kubernetes, rxgk, page-cache, poc
 WORD_COUNT : 1682
@@ -18013,7 +18037,7 @@ Practically speaking, this family is not going anywhere. DarkTortilla has been d
 TITLE      : CVE-2026-46333: How One ptrace Window Leaks Your SSH Keys
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-46333-ssh-keysign-pwn/
-CVE        : cve-2026-46333, CVE-2026-46333
+CVE        : CVE-2026-46333, cve-2026-46333
 CATEGORIES : exploits, linux, lpe
 TAGS       : cve, ptrace, pidfd, linux-kernel, ssh, privilege-escalation
 WORD_COUNT : 1020
@@ -18121,7 +18145,7 @@ Check your kernel version. Patch if you haven't.
 TITLE      : CVE-2026-42945: NGINX Rift, an 18-Year Heap Overflow With a Working RCE Chain
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-42945-nginx-rift-heap-overflow-rce/
-CVE        : CVE-2026-42945, cve-2026-42945
+CVE        : cve-2026-42945, CVE-2026-42945
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-42945, nginx, heap-overflow, RCE, heap-feng-shui, webserver, remote-exploit
 WORD_COUNT : 1567
@@ -18283,7 +18307,7 @@ The full advisory is at F5's security portal (K000161019). Fixed packages are av
 TITLE      : CVE-2026-31431: Copy Fail — 732 Bytes to Root on Every Major Linux Distro
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-31431-copy-fail-linux-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-46300, cve-2026-46300
 CATEGORIES : kernel, lpe, linux, cve
 TAGS       : CVE-2026-31431, linux, kernel, privilege-escalation, AF_ALG, page-cache, container-escape, cloud
 WORD_COUNT : 1664
@@ -18518,7 +18542,7 @@ rmmod algif_aead 2>/dev/null
 TITLE      : CVE-2026-20182: How a Missing vHub Verification Path Handed Nation-State Actors Admin on Cisco SD-WAN
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-20182-cisco-sdwan-vhub-auth-bypass/
-CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, cve-2026-20262, CVE-2026-20262
+CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, cve-2026-20262, CVE-2026-20262
 CATEGORIES : exploits, network
 TAGS       : cve-2026-20182, cisco, sd-wan, auth-bypass, uat-8616, apt, netconf, dtls, cisa-kev
 WORD_COUNT : 1582
@@ -18652,7 +18676,7 @@ The thing about CVE-2026-20182 is that Rapid7 found it by looking harder at a su
 TITLE      : Dirty Frag: Deterministic Root in Every Major Linux Distro
 DATE       : 2026-05-26
 URL        : https://garrettstimpson.ca/posts/2026/05/26/dirty-frag-linux-kernel-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-43284, CVE-2026-43284, cve-2026-43500, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-43284, CVE-2026-43284, CVE-2026-43500, cve-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux, lpe
 TAGS       : cve, dirty-frag, kernel, ipsec, rxrpc, privilege-escalation, page-cache
 WORD_COUNT : 1157
@@ -18918,5 +18942,5 @@ The defense answer isn't more signatures. It's behavioral baselining, parent-chi
 --------------------------------------------------------------------------------
 
 ================================================================================
-END OF CORPUS — 149 documents — 2026-12-14T15:03:16Z
+END OF CORPUS — 149 documents — 2026-12-14T15:18:42Z
 ================================================================================
