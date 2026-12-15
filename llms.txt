@@ -26,6 +26,7 @@ Vulnerability research, exploit breakdowns and malware analysis. The full text o
 
 ## Posts
 
+- [The Wire Instructions Changed. Who Makes the Call?](https://garrettstimpson.ca/posts/2026/12/15/law-firm-wire-instructions/): A settlement goes out Friday. On Wednesday an email arrives with new banking details and a request not to call. Robert Breen made a seven-minute lesson out of what happens next.
 - [The CVE Star-Pivot: Engineering Visibility via Vulnerability Hunters](https://garrettstimpson.ca/posts/2026/12/14/the-cve-star-pivot/)
 - [The Ultimate Reconnaissance Payload: Why Smart TV Telemetry is a Threat Actor's Dream](https://garrettstimpson.ca/posts/2026/12/14/lg-smart-tv-reconnaissance-payload/)
 - [IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE](https://garrettstimpson.ca/posts/2026/12/14/iis2bleed-cve-2026-145705-http-sys-range-overread/)
