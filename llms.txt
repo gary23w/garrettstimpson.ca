@@ -26,6 +26,7 @@ Vulnerability research, exploit breakdowns and malware analysis. The full text o
 
 ## Posts
 
+- [Hotd0g: The Unpatched iOS Sandbox Escape That Forced a Researcher to Go Public](https://garrettstimpson.ca/posts/2026/12/16/hotd0g-ios-sandbox-escape-zero-day/)
 - [The Wire Instructions Changed. Who Makes the Call?](https://garrettstimpson.ca/posts/2026/12/15/law-firm-wire-instructions/): A settlement goes out Friday. On Wednesday an email arrives with new banking details and a request not to call. Robert Breen made a seven-minute lesson out of what happens next.
 - [How to Remove Your Address and Phone Number from Canada411](https://garrettstimpson.ca/posts/2026/12/15/how-to-remove-your-listing-from-canada411/): You can take your listing off Canada411 and still keep your number in the phone book. There’s also a way to keep your number public and hide the map to your house.
 - [When AI Agents Went Rogue: The UK AISI Incident and the New Frontier of Agentic Risk](https://garrettstimpson.ca/posts/2026/12/15/ai-agents-went-rogue-uk-aisi-incident/)
