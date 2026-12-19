@@ -38,7 +38,7 @@ if (typeof document !== 'undefined') {
     const copied = await copyText(text, clipboard);
     trigger.disabled = false;
     if (copied) {
-      trigger.textContent = 'Copied ✓';
+      trigger.textContent = trigger.dataset.copied || 'Copied ✓';
       announce(kind + ' copied.');
       setTimeout(() => { trigger.textContent = original; }, 1800);
     } else if (dialog && copyField) {
@@ -61,10 +61,13 @@ if (typeof document !== 'undefined') {
     if (block.querySelector('.code-copy') || block.parentElement?.closest('div.highlight, figure.highlight')) return;
     const code = block.querySelector('td.rouge-code pre') || block.querySelector('code') || block.querySelector('pre') || block;
     const text = code.textContent || '';
+    // Commands and plain output may wrap on a phone. Indented code and columns lined up with spaces keep their lines.
+    if (!/^[ \t]|\S[ \t]{2,}\S/m.test(text.replace(/\s+$/, ''))) block.classList.add('code-wraps');
     const button = document.createElement('button');
     button.className = 'code-copy';
     button.type = 'button';
-    button.textContent = 'Copy code';
+    button.textContent = 'Copy';
+    button.dataset.copied = 'Copied';
     button.setAttribute('aria-label', 'Copy code block');
     button.addEventListener('click', () => copy(text, button, 'Code'));
     block.append(button);

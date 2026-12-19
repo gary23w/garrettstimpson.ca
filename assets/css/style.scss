@@ -309,33 +309,51 @@ code {
   font-size: 0.88em !important;
   background: var(--bg-code) !important;
   color: var(--green) !important;
-  padding: 2px 7px !important;
+  padding: 1px 5px !important;
   border: 1px solid var(--border-dim) !important;
-  border-radius: 2px !important;
+  border-radius: 3px !important;
+  /* A chip that wraps onto the next line stays a closed box on both lines. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 pre {
   background: var(--bg-code) !important;
   border: 1px solid var(--border) !important;
-  border-left: 3px solid var(--green) !important;
-  border-radius: 2px !important;
-  padding: 20px !important;
+  border-radius: 4px !important;
+  padding: 14px 16px !important;
   overflow-x: auto !important;
-  position: relative !important;
-  box-shadow: 0 0 20px rgba(0,239,114, 0.05), inset 0 0 30px rgba(0, 0, 0, 0.5) !important;
-  margin: 1.8em 0 !important;
+  box-shadow: none !important;
+  margin: 1.5em 0 !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
-/* "terminal" label on code blocks */
-pre::before {
-  content: '$ ';
-  color: var(--green-dim);
-  opacity: 0.6;
-  position: absolute;
-  top: 8px;
-  right: 14px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+/* Rouge wraps every fenced block in div.highlight. The box moves to that wrapper so the copy
+   button gets a column of its own: it never covers code, and a one-line command stays one line tall.
+   The block is as wide as the paragraphs around it. */
+.post-content div.highlighter-rouge { max-width: 88ch; margin: 1.5em 0 !important; }
+div.highlight {
+  display: flex !important;
+  align-items: flex-start !important;
+  min-width: 0;
+  background: var(--bg-code) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+}
+div.highlight > pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+/* A phone hides the scrollbar, so a long command would look cut off: wrap it instead. site-controls.js marks
+   the blocks whose layout does not depend on spaces; code keeps its indentation and scrolls. Copy takes the original text. */
+@media screen and (max-width: 600px) {
+  .post-content div.highlight.code-wraps > pre, .post-content div.highlight.code-wraps > pre code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }
 }
 
 pre code {
@@ -859,17 +877,22 @@ h2.hero-meta { font-size: inherit !important; font-weight: 400 !important; margi
 /* ============================================================
    CODE COPY BUTTONS
    ============================================================ */
+/* Sized for its longer label, "Copied", so the code beside it never shifts. */
 .code-copy {
-  position: absolute !important; top: 6px !important; right: 6px !important;
-  font-family: var(--font-mono) !important; font-size: 10px !important;
-  color: var(--text-muted) !important; background: rgba(0,0,0,0.65) !important;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(6ch + 18px);
+  min-height: 28px;
+  margin: 10px 10px 0 0 !important;
+  padding: 0 !important;
+  font: 11px/1 var(--font-mono) !important;
+  color: var(--text-muted) !important; background: transparent !important;
   border: 1px solid var(--border) !important; border-radius: 3px !important;
-  padding: 4px 10px !important; min-height: 24px !important; min-width: 44px !important; cursor: pointer !important; opacity: 0 !important;
-  transition: opacity .15s, color .15s, border-color .15s !important; z-index: 5 !important;
+  cursor: pointer !important;
+  transition: color .15s, border-color .15s !important;
 }
-div.highlight:hover .code-copy, figure.highlight:hover .code-copy, pre.highlight:hover .code-copy { opacity: 1 !important; }
 .code-copy:hover { color: var(--green) !important; border-color: var(--green) !important; }
-@media (hover: none) { .code-copy { opacity: 1 !important; } }
+@media (pointer: coarse) { .code-copy { min-height: 34px; } }
 
 /* ============================================================
    TAGS PAGE
