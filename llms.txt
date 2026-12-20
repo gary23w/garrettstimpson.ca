@@ -26,6 +26,7 @@ Vulnerability research, exploit breakdowns and malware analysis. The full text o
 
 ## Posts
 
+- [MiCollab Meltdown: The 15-Flaw Mitel Cluster With Two CVSS 10.0 Bugs and a 72-Hour CISA Deadline](https://garrettstimpson.ca/posts/2026/12/20/micollab-misa-2026-0015-nuPoint-command-injection/): Mitel's MISA-2026-0015 bundles 15 vulnerabilities in MiCollab and MiVB SVI, including two unauthenticated CVSS 10.0 command injections in NuPoint. CISA added eight of them to its KEV catalog on December 18 with a December 21 deadline.
 - [How to Opt-Out from Bell with f*ck_data_brokers.py](https://garrettstimpson.ca/posts/2026/12/19/how-to-opt-out-from-bell-with-f-ck-data-brokers/): f*ck_data_brokers.py now writes to your phone company. For Bell, that means one email to Bell's privacy office that keeps your account and your service but stops the ad targeting and marketing.
 - [Dear Data Brokers](https://garrettstimpson.ca/posts/2026/12/18/dear-data-brokers/): An open letter to every data broker on the registry. Delete means delete. Don't have the data? Say so. You get 30 to 45 days. Miss it and the fines run up to €20 million or 4% of global revenue.
 - [Hotd0g: The Unpatched iOS Sandbox Escape That Forced a Researcher to Go Public](https://garrettstimpson.ca/posts/2026/12/16/hotd0g-ios-sandbox-escape-zero-day/)
