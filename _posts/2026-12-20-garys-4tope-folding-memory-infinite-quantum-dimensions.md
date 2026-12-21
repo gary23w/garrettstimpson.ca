@@ -8,6 +8,8 @@ categories: [research, ai]
 tags: [garys-4tope, agent-garrett, agent-memory, context-management, graph-algorithms, zig]
 excerpt: "Since v1.1.23, Gary's 4tope is how a conversation remembers. It folds a conversation of any length into a prompt of fixed size, along as many axes as the conversation has rare words, and gives each memory its place only when a request observes it."
 description: "How Gary's 4tope folds a conversation of any length into a fixed-size prompt: rare-word axes, folded time, and a view decided on every request."
+robots: noindex, follow
+sitemap: false
 ---
 
 [Source at v1.1.62](https://github.com/gary23w/agent-garrett/tree/v1.1.62/src/worker/chat) · [The October 4tope paper](/posts/2026/10/12/garys-4tope-persistent-conversation/)
