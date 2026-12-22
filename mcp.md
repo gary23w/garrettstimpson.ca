@@ -8,7 +8,7 @@ robots: noindex, follow
 ---
 
 <section class="mcp-hero">
-  <p class="mcp-kicker">// Agent Garrett · MCP</p>
+  <p class="mcp-kicker">Agent Garrett · MCP</p>
   <h1 id="mcp-title">Your AI, connected to Garrett.</h1>
   <p>MCP is part of Agent Garrett. Connection instructions and tool documentation are available in your signed-in workspace.</p>
   <div class="mcp-actions"><a class="mcp-action primary" href="{{ site.agent_url }}/docs#start">Sign in to view the MCP guide</a></div>

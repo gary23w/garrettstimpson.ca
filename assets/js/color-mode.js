@@ -23,6 +23,7 @@
    button.setAttribute('aria-label','Switch to '+next+' mode');
    button.setAttribute('aria-pressed',String(current==='dark'));
    button.title='Switch to '+next+' mode';
+   if(button.hasAttribute('data-static-color-mode'))continue;
    button.innerHTML=(next==='dark'?moon:sun)+'<span class="color-mode-label">'+(next==='dark'?'Dark':'Light')+'</span>';
   }
  }
@@ -38,7 +39,41 @@
   document.dispatchEvent(new CustomEvent('garrett:color-mode',{detail:{mode}}));
   for(const frame of document.querySelectorAll('iframe.giscus-frame'))frame.contentWindow?.postMessage({giscus:{setConfig:{theme:mode==='light'?'light':'transparent_dark'}}},'https://giscus.app');
  }
+ // The matrix rain behind every page. One faint canvas, drawn only while the page is visible.
+ function rain(){
+  if(window.top!==window||document.getElementById('matrix-canvas'))return;
+  const canvas=document.createElement('canvas'),context=canvas.getContext?.('2d');if(!context)return;
+  const still=matchMedia('(prefers-reduced-motion: reduce)'),step=16,frame=50,name='Garrett Stimpson';
+  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let drops=[],timer=0;
+  canvas.id='matrix-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
+  const size=()=>{
+   if(canvas.width===innerWidth&&canvas.height>=innerHeight)return;
+   canvas.width=innerWidth;canvas.height=innerHeight;
+   // Start the columns at different heights so the first paint is already rain.
+   drops=Array.from({length:Math.ceil(canvas.width/step)},()=>Math.floor(Math.random()*canvas.height/step));
+   for(let i=0;i<40;i++)draw();
+  };
+  function draw(){
+   context.globalCompositeOperation='destination-out';context.fillStyle='rgba(0,0,0,.05)';context.fillRect(0,0,canvas.width,canvas.height);
+   context.globalCompositeOperation='source-over';context.fillStyle=current==='light'?'#000':'#00ef72';context.font='13px monospace';
+   drops.forEach((drop,i)=>{
+    context.fillText(Math.random()<.0025?name:letters[Math.floor(Math.random()*letters.length)],i*step,drop*step);
+    drops[i]=drop*step>canvas.height&&Math.random()>.975?0:drop+1;
+   });
+  }
+  const run=()=>{
+   clearInterval(timer);timer=0;
+   if(still.matches||navigator.connection?.saveData){context.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;return;}
+   if(document.hidden)return;
+   size();timer=setInterval(draw,frame);
+  };
+  addEventListener('resize',run,{passive:true});document.addEventListener('visibilitychange',run);still.addEventListener('change',run);
+  document.addEventListener('garrett:color-mode',()=>{if(timer){canvas.width=0;run();}});
+  run();
+ }
  function mount(){
+  rain();
   if(!document.querySelector('[data-color-mode-toggle]')){
    const candidates=[...document.querySelectorAll('.funnel-header-inner,.auth-header-inner,.site-header .wrapper,.workspace-bar,.workspace-topbar,.workspace-header,.chat-topbar,.chat-header,body > header')].sort((a,b)=>Number(a.matches('body > header'))-Number(b.matches('body > header')));
    const container=candidates.find(element=>element.getClientRects().length);
@@ -48,6 +83,12 @@
   }
   updateControls();
   const comments=document.querySelector('script[src="https://giscus.app/client.js"]');if(comments)comments.setAttribute('data-theme',current==='light'?'light':'transparent_dark');
+ }
+ // Restore the session's offer preference before the public header and offer paint.
+ if(document.querySelector('link[href^="/free-pass-offer.css"]')){
+  let state='show';
+  try{if(sessionStorage.getItem('garrett-free-pass-widget-dismissed')==='1')state='dismissed';}catch{}
+  root.setAttribute('data-free-pass',state);
  }
  styleSources();apply(stored()||'light');
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

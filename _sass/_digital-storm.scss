@@ -6,7 +6,7 @@ body { isolation: isolate; }
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at 80% 15%, #031a12 0, #010706 40%, #000 75%);
+  background: radial-gradient(ellipse at 80% 15%, #111 0, #050505 40%, #000 75%);
 }
 
 #storm-canvas { display: block; width: 100%; height: 100%; }
@@ -14,7 +14,7 @@ body { isolation: isolate; }
 .storm-reading-shade {
   position: absolute;
   inset: 0;
-  background: rgba(0, 4, 2, .12);
+  background: rgba(3, 3, 3, .12);
 }
 .storm-reading-shade::before {
   content: '';
@@ -25,12 +25,12 @@ body { isolation: isolate; }
   width: 100%;
   max-width: 1200px;
   transform: translateX(-50%);
-  background: rgba(0, 4, 2, .94);
-  box-shadow: 0 0 65px 20px rgba(0, 4, 2, .75);
+  background: rgba(3, 3, 3, .94);
+  box-shadow: 0 0 65px 20px rgba(3, 3, 3, .75);
 }
 
 @media (max-width: 700px) {
-  .storm-reading-shade::before { background: rgba(0, 4, 2, .93); }
+  .storm-reading-shade::before { background: rgba(3, 3, 3, .93); }
 }
 @media (prefers-reduced-motion: reduce) {
   #digital-storm { display: none; }

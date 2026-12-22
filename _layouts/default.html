@@ -9,8 +9,8 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- JetBrains Mono is self-hosted (@font-face in style.scss); preload the body weight -->
-  <link rel="preload" href="{{ '/assets/fonts/jetbrains-mono-latin-400-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <!-- Geist is self-hosted (@font-face in style.scss); preload the body weight -->
+  <link rel="preload" href="{{ '/assets/fonts/geist-latin-400-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
   {%- include seo.html -%}
   <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -36,17 +36,18 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div id="read-progress" aria-hidden="true"></div>
-  {%- include digital-storm.html -%}
 
   <!-- ============ HEADER ============ -->
   <header class="site-header" role="banner">
-    <div class="wrapper">
-      <a class="site-title" rel="author" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
+    <div class="wrapper has-color-toggle">
+      <a class="site-title" rel="author" href="{{ "/" | relative_url }}"><img src="{{ '/assets/img/agent-garrett-logo.png' | relative_url }}" alt="" width="44" height="44"><span><strong>{{ site.title | escape }}</strong><small>Vulnerability research</small></span></a>
+
+      <button type="button" class="color-mode-toggle" data-color-mode-toggle data-static-color-mode aria-label="Switch color mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="color-mode-label"><span class="mode-dark">Dark</span><span class="mode-light">Light</span></span></button>
 
       <nav class="site-nav" aria-label="Main navigation">
         <button type="button" class="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-menu">
-          <svg class="ico-open" viewBox="0 0 24 24" width="22px" height="22px" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#00ff41" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
-          <svg class="ico-close" viewBox="0 0 24 24" width="22px" height="22px" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#00ff41" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+          <svg class="ico-open" viewBox="0 0 24 24" width="22px" height="22px" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" width="22px" height="22px" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
         </button>
 
         <div class="trigger" id="nav-menu">
@@ -85,44 +86,33 @@
   <!-- ============ FOOTER ============ -->
   <footer class="site-footer">
     <div class="wrapper">
-      <div class="footer-col-wrapper">
-        <div class="footer-col">
-          <ul class="contact-list">
-            <li class="p-name">{{ site.author.name | escape }}</li>
-            {%- if site.email -%}
-            <li><a class="u-email" href="mailto:{{ site.email }}">{{ site.email }}</a></li>
-            {%- endif -%}
-          </ul>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="{{ '/assets/img/agent-garrett-logo.png' | relative_url }}" alt="" width="72" height="72" loading="lazy">
+          <span class="p-name">{{ site.author.name | escape }}</span>
+          {%- if site.email -%}<a class="u-email" href="mailto:{{ site.email }}">{{ site.email }}</a>{%- endif -%}
+          <p>All research for educational &amp; defensive purposes.</p>
         </div>
 
-        <div class="footer-col">
+        <nav aria-label="Site and profiles">
+          <span class="footer-label">Follow and read</span>
           <ul class="social-media-list">
+            <li><a href="{{ '/about/' | relative_url }}">About Garrett Stimpson</a></li>
             {%- if site.github_username -%}
-            <li>
-              <a href="https://github.com/{{ site.github_username | escape }}">
-                <span>github.com/{{ site.github_username | escape }}</span>
-              </a>
-            </li>
+            <li><a href="https://github.com/{{ site.github_username | escape }}">github.com/{{ site.github_username | escape }}</a></li>
             {%- endif -%}
-            <li><a href="https://www.linkedin.com/in/garrett-stimpson/" rel="me"><span>Garrett Stimpson on LinkedIn</span></a></li>
-            {%- if site.discord_url -%}<li><a href="{{ site.discord_url | escape }}"><span>join Agent Garrett on Discord</span></a></li>{%- endif -%}
-            {%- if site.twitch_url -%}<li><a href="{{ site.twitch_url | escape }}"><span>watch the latest Twitch VOD</span></a></li>{%- endif -%}
-            <li><a href="{{ '/about/' | relative_url }}"><span>about Garrett Stimpson</span></a></li>
-            {%- if site.agent_url and site.agent_url != "" -%}<li><a href="{{ site.agent_url }}/scan"><span>free privacy search</span></a></li>{%- endif -%}
-            <li><a href="{{ '/feed.xml' | relative_url }}"><span>rss / feed.xml</span></a></li>
+            <li><a href="https://www.linkedin.com/in/garrett-stimpson/" rel="me">Garrett Stimpson on LinkedIn</a></li>
+            {%- if site.discord_url -%}<li><a href="{{ site.discord_url | escape }}">Join Agent Garrett on Discord</a></li>{%- endif -%}
+            {%- if site.twitch_url -%}<li><a href="{{ site.twitch_url | escape }}">Watch the latest Twitch VOD</a></li>{%- endif -%}
+            <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
           </ul>
-        </div>
+        </nav>
 
-        <div class="footer-col">
-          <p style="font-size:11px;color:var(--text-faint);">
-            All research for educational &amp; defensive purposes.
-          </p>
-        </div>
-
-        <nav class="footer-col footer-tools" aria-label="Tools">
-          <span class="footer-tools-label">tools</span>
+        <nav class="footer-tools" aria-label="Tools">
+          <span class="footer-label">Tools</span>
           <ul class="footer-tools-list">
-            {%- if site.agent_url and site.agent_url != "" -%}<li><a href="{{ site.agent_url }}/">Agent Garrett</a></li>{%- endif -%}
+            {%- if site.agent_url and site.agent_url != "" -%}<li><a href="{{ site.agent_url }}/">Agent Garrett</a></li>
+            <li><a href="{{ site.agent_url }}/scan">Free privacy search</a></li>{%- endif -%}
             <li><a href="https://gary23w.github.io/agent-garrett/">Agent Garrett desktop</a> <a class="footer-tools-src" href="https://github.com/gary23w/agent-garrett">source</a></li>
             <li><a href="https://gary23w.github.io/neuron-db/">neuron-db</a> <a class="footer-tools-src" href="https://github.com/gary23w/neuron-db">source</a></li>
             <li><a href="https://gary23w.github.io/sentinels/">Sentinels</a> <a class="footer-tools-src" href="https://github.com/gary23w/sentinels">source</a></li>
@@ -132,7 +122,6 @@
     </div>
   </footer>
 
-  <script type="module" src="{{ '/assets/js/digital-storm.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
   <!-- Reading progress -->
   <script>

@@ -4,31 +4,36 @@ layout: default
 
 <div class="home">
 
-  <section class="hero hero-motd" aria-label="Message of the day">
-    <div class="motd-heading"><span>MESSAGE OF THE DAY</span><span>/etc/motd</span></div>
-    <div class="hero-term">
-      <span class="hero-prompt">root@garrett</span>:<span class="hero-path">~</span>$ <span class="hero-cmd">cat /etc/motd</span>
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-copy">
+      <h1 class="hero-title">{{ site.title | escape }}</h1>
+      <p class="hero-desc">{{ site.description | strip_newlines }}</p>
+      <h2 class="hero-meta">
+        <span>In-the-wild exploits</span>
+        <span>PoC breakdowns</span>
+        <span>Vulnerability research</span>
+      </h2>
+      <div class="hero-actions">
+        {%- if site.agent_url and site.agent_url != "" -%}
+        <a class="hero-cta" href="{{ site.agent_url }}" target="_blank" rel="noopener">Get Agent Garrett</a>
+        {%- endif -%}
+        {%- if site.discord_url -%}
+        <a class="hero-discord" href="{{ site.discord_url | escape }}" target="_blank" rel="noopener">Join us on Discord</a>
+        {%- endif -%}
+        {%- if site.agent_url and site.agent_url != "" -%}
+        <a class="hero-scan-link" href="{{ site.agent_url }}/scan">Search your data free</a>
+        {%- endif -%}
+      </div>
+      {%- if site.discord_url -%}
+      <p class="hero-community">Watch the latest security investigation on <a href="{{ site.twitch_url | escape }}">Twitch</a>, then <a href="{{ site.discord_url | escape }}">join the conversation on Discord</a>.</p>
+      {%- endif -%}
     </div>
-    <h1 class="hero-title">{{ site.title | escape }}</h1>
-    <p class="hero-desc">{{ site.description | strip_newlines }}</p>
-    <h2 class="hero-meta">
-      <span>[ in-the-wild exploits ]</span>
-      <span>[ PoC breakdowns ]</span>
-      <span>[ vulnerability research ]</span>
-    </h2>
-    {%- if site.agent_url and site.agent_url != "" -%}
-    <a class="hero-cta" href="{{ site.agent_url }}" target="_blank" rel="noopener">get Agent Garrett</a>
-    <a class="hero-scan-link" href="{{ site.agent_url }}/scan">search your data free</a>
-    {%- endif -%}
-    {%- if site.discord_url -%}
-    <p class="hero-community">Watch the latest security investigation on <a href="{{ site.twitch_url | escape }}">Twitch</a>, then <a href="{{ site.discord_url | escape }}">join the conversation on Discord</a>.</p>
-    <a class="hero-discord" href="{{ site.discord_url | escape }}" target="_blank" rel="noopener">join us on Discord</a>
-    {%- endif -%}
+    <figure class="hero-art"><img src="{{ '/assets/img/agent-garrett-portrait.webp' | relative_url }}" alt="Agent Garrett" width="1120" height="840" fetchpriority="high"></figure>
   </section>
 
   {%- if page.content != "" -%}{{ content }}{%- endif -%}
 
-  <h2 class="post-list-heading">// latest research</h2>
+  <h2 class="post-list-heading">Latest research</h2>
 
   {%- assign home_posts = site.posts | where_exp: "post", "post.sitemap != false" -%}
   {%- if home_posts.size > 0 -%}
