@@ -39,38 +39,14 @@
   document.dispatchEvent(new CustomEvent('garrett:color-mode',{detail:{mode}}));
   for(const frame of document.querySelectorAll('iframe.giscus-frame'))frame.contentWindow?.postMessage({giscus:{setConfig:{theme:mode==='light'?'light':'transparent_dark'}}},'https://giscus.app');
  }
- // The matrix rain behind every page. One faint canvas, drawn only while the page is visible.
+ // The 3D matrix rain behind every page. It loads after the page and stays off for reduced motion and data saving.
  function rain(){
-  if(window.top!==window||document.getElementById('matrix-canvas'))return;
-  const canvas=document.createElement('canvas'),context=canvas.getContext?.('2d');if(!context)return;
-  const still=matchMedia('(prefers-reduced-motion: reduce)'),step=16,frame=50,name='Garrett Stimpson';
-  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let drops=[],timer=0;
-  canvas.id='matrix-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
-  const size=()=>{
-   if(canvas.width===innerWidth&&canvas.height>=innerHeight)return;
-   canvas.width=innerWidth;canvas.height=innerHeight;
-   // Start the columns at different heights so the first paint is already rain.
-   drops=Array.from({length:Math.ceil(canvas.width/step)},()=>Math.floor(Math.random()*canvas.height/step));
-   for(let i=0;i<40;i++)draw();
-  };
-  function draw(){
-   context.globalCompositeOperation='destination-out';context.fillStyle='rgba(0,0,0,.05)';context.fillRect(0,0,canvas.width,canvas.height);
-   context.globalCompositeOperation='source-over';context.fillStyle=current==='light'?'#000':'#00ef72';context.font='13px monospace';
-   drops.forEach((drop,i)=>{
-    context.fillText(Math.random()<.0025?name:letters[Math.floor(Math.random()*letters.length)],i*step,drop*step);
-    drops[i]=drop*step>canvas.height&&Math.random()>.975?0:drop+1;
-   });
-  }
-  const run=()=>{
-   clearInterval(timer);timer=0;
-   if(still.matches||navigator.connection?.saveData){context.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;return;}
-   if(document.hidden)return;
-   size();timer=setInterval(draw,frame);
-  };
-  addEventListener('resize',run,{passive:true});document.addEventListener('visibilitychange',run);still.addEventListener('change',run);
-  document.addEventListener('garrett:color-mode',()=>{if(timer){canvas.width=0;run();}});
-  run();
+  const own=document.getElementById('color-mode-script')?.src;
+  if(!own||window.top!==window||document.getElementById('digital-storm'))return;
+  const storm=document.createElement('div'),canvas=document.createElement('canvas'),shade=document.createElement('div');
+  storm.id='digital-storm';storm.setAttribute('aria-hidden','true');canvas.id='storm-canvas';shade.className='storm-reading-shade';
+  storm.append(canvas,shade);document.body.append(storm);
+  import(new URL('digital-storm.js',own).href).catch(()=>{});
  }
  function mount(){
   rain();

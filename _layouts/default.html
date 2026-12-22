@@ -103,7 +103,7 @@
             {%- endif -%}
             <li><a href="https://www.linkedin.com/in/garrett-stimpson/" rel="me">Garrett Stimpson on LinkedIn</a></li>
             {%- if site.discord_url -%}<li><a href="{{ site.discord_url | escape }}">Join Agent Garrett on Discord</a></li>{%- endif -%}
-            {%- if site.twitch_url -%}<li><a href="{{ site.twitch_url | escape }}">Watch the latest Twitch VOD</a></li>{%- endif -%}
+            {%- if site.youtube_url -%}<li><a href="{{ site.youtube_url | escape }}">Watch on YouTube</a></li>{%- endif -%}
             <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
           </ul>
         </nav>
@@ -113,7 +113,7 @@
           <ul class="footer-tools-list">
             {%- if site.agent_url and site.agent_url != "" -%}<li><a href="{{ site.agent_url }}/">Agent Garrett</a></li>
             <li><a href="{{ site.agent_url }}/scan">Free privacy search</a></li>{%- endif -%}
-            <li><a href="https://gary23w.github.io/agent-garrett/">Agent Garrett desktop</a> <a class="footer-tools-src" href="https://github.com/gary23w/agent-garrett">source</a></li>
+            <li><a href="{{ site.agent_url }}/security-chat">Agent Garrett desktop</a> <a class="footer-tools-src" href="https://github.com/gary23w/agent-garrett">source</a></li>
             <li><a href="https://gary23w.github.io/neuron-db/">neuron-db</a> <a class="footer-tools-src" href="https://github.com/gary23w/neuron-db">source</a></li>
             <li><a href="https://gary23w.github.io/sentinels/">Sentinels</a> <a class="footer-tools-src" href="https://github.com/gary23w/sentinels">source</a></li>
           </ul>

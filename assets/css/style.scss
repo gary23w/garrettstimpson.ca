@@ -680,9 +680,10 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 
 .post-toc { max-width: var(--measure) !important; margin: 0 0 40px 0 !important; padding: 0 0 24px !important; border-bottom: 1px solid var(--border) !important; font-size: 15px !important; }
 .post-toc .toc-title { color: var(--text-muted) !important; font: 700 13px/1.5 var(--font-mono) !important; }
-.post-content .post-toc ul { list-style: none !important; margin: 8px 0 0 0 !important; padding: 0 !important; }
+/* Same bullets as the lists in the post body; sub-headings use the nested one. */
+.post-content .post-toc ul { list-style: disc outside !important; margin: 8px 0 0 0 !important; padding: 0 0 0 20px !important; }
 .post-toc li { margin: 0 !important; }
-.post-toc li.toc-h3 { padding-left: 20px !important; }
+.post-content .post-toc li.toc-h3 { margin-left: 20px !important; list-style-type: circle !important; }
 .post-content .post-toc li.toc-h3 a { color: var(--text-muted) !important; }
 .post-content .post-toc a { color: var(--text) !important; text-decoration: none !important; }
 .post-content .post-toc a:hover { color: var(--green) !important; text-decoration: underline !important; }
