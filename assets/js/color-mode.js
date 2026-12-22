@@ -42,7 +42,8 @@
  // The 3D matrix rain behind every page. It loads after the page and stays off for reduced motion and data saving.
  function rain(){
   const own=document.getElementById('color-mode-script')?.src;
-  if(!own||window.top!==window||document.getElementById('digital-storm'))return;
+  // Chat fills its page with the conversation, so nothing moves behind it.
+  if(!own||window.top!==window||root.dataset.appPage==='chat'||document.getElementById('digital-storm'))return;
   const storm=document.createElement('div'),canvas=document.createElement('canvas'),shade=document.createElement('div');
   storm.id='digital-storm';storm.setAttribute('aria-hidden','true');canvas.id='storm-canvas';shade.className='storm-reading-shade';
   storm.append(canvas,shade);document.body.append(storm);
