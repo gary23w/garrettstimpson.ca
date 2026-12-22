@@ -1,7 +1,7 @@
 ================================================================================
 GARRETTSTIMPSON.CA — SECURITY RESEARCH CORPUS
 ================================================================================
-GENERATED    : 2026-12-21T14:10:41Z
+GENERATED    : 2026-12-22T13:27:14Z
 AUTHOR       : Garrett Stimpson
 PROFILE      : Garrett Stimpson has relentlessly advanced within cybersecurity for 10+ years across offensive security, defensive operations, and security engineering.
 SITE         : https://garrettstimpson.ca
@@ -20,7 +20,7 @@ FORMAT: Each <DOCUMENT> block contains a complete research post.
 TITLE      : The Console That Trusts Its Agents: Veeam Service Provider Console CVE-2026-58073 and CVE-2026-58072
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/veeam-service-provider-console-cve-2026-58072-58073-agent-impersonation/
-CVE        : CVE-2026-58067, cve-2026-58067, CVE-2026-58071, cve-2026-58071, CVE-2026-58072, cve-2026-58072, cve-2026-58073, CVE-2026-58073
+CVE        : cve-2026-58067, CVE-2026-58067, cve-2026-58071, CVE-2026-58071, cve-2026-58072, CVE-2026-58072, CVE-2026-58073, cve-2026-58073
 CATEGORIES : research, vulnerability
 TAGS       : veeam, service-provider-console, cve-2026-58073, cve-2026-58072, cve-2026-58067, cve-2026-58071, authentication-bypass, arbitrary-file-write, cisa-kev, backup, msp, cwe-288
 WORD_COUNT : 1370
@@ -186,7 +186,7 @@ The KEV deadline of December 19 has passed. If your ABAP systems expose SAML end
 TITLE      : The Username That Should Not Exist: PingAM CVE-2026-133146 and the Reserved Identity Collision
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/pingam-cve-2026-133146-self-service-registration-privilege-escalation/
-CVE        : cve-2026-133146, CVE-2026-133146
+CVE        : CVE-2026-133146, cve-2026-133146
 CATEGORIES : research, vulnerability
 TAGS       : ping-identity, pingam, forgeops, pingidm, cve-2026-133146, privilege-escalation, self-service-registration, cwe-184, cisa-kev, identity-security, authentication
 WORD_COUNT : 1280
@@ -817,7 +817,7 @@ The flaws that get exploited are not always the ones with the highest score on t
 TITLE      : The API That Forgot to Check: Drupal Core JSON:API CVE-2026-154269 (SA-CORE-2026-020)
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/drupal-core-cve-2026-154269-jsonapi-information-disclosure/
-CVE        : CVE-2026-154269, cve-2026-154269
+CVE        : cve-2026-154269, CVE-2026-154269
 CATEGORIES : research, vulnerability
 TAGS       : drupal, jsonapi, cve-2026-154269, sa-core-2026-020, information-disclosure, cwe-863, cisa-kev, access-control, php
 WORD_COUNT : 947
@@ -1087,7 +1087,7 @@ The 10.0 score is a warning about the worst case, not a prediction about your de
 TITLE      : The Backup Plugin That Ran as Root: Acronis cPanel & WHM CVE-2026-152070 and CVE-2026-152079
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/acronis-backup-cpanel-whm-cve-2026-152070-152079-lpe/
-CVE        : CVE-2026-152070, cve-2026-152070, CVE-2026-152072, CVE-2026-152074, CVE-2026-152075, CVE-2026-152078, CVE-2026-152079, cve-2026-152079, CVE-2026-152080, CVE-2026-155513, CVE-2026-155514, CVE-2026-87887
+CVE        : cve-2026-152070, CVE-2026-152070, CVE-2026-152072, CVE-2026-152074, CVE-2026-152075, CVE-2026-152078, cve-2026-152079, CVE-2026-152079, CVE-2026-152080, CVE-2026-155513, CVE-2026-155514, CVE-2026-87887
 CATEGORIES : research, vulnerability
 TAGS       : acronis, cpanel, whm, plesk, cve-2026-152070, cve-2026-152079, privilege-escalation, command-injection, cisa-kev, backup, cwe-863, cwe-78, linux
 WORD_COUNT : 1393
@@ -1208,7 +1208,7 @@ The uncomfortable pattern across this whole hotfix chain is that the same compon
 TITLE      : MiCollab Meltdown: The 15-Flaw Mitel Cluster With Two CVSS 10.0 Bugs and a 72-Hour CISA Deadline
 DATE       : 2026-12-20
 URL        : https://garrettstimpson.ca/posts/2026/12/20/micollab-misa-2026-0015-nuPoint-command-injection/
-CVE        : CVE-2026-133275, CVE-2026-133324, CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, cve-2026-146888, CVE-2026-146888, CVE-2026-155104, CVE-2026-155111, CVE-2026-155112, CVE-2026-155114, CVE-2026-155115, CVE-2026-155116, CVE-2026-155117, CVE-2026-155119, CVE-2026-155120, cve-2026-155120, CVE-2026-155121, cve-2026-155121
+CVE        : CVE-2026-133275, CVE-2026-133324, CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, cve-2026-146888, CVE-2026-146888, CVE-2026-155104, CVE-2026-155111, CVE-2026-155112, CVE-2026-155114, CVE-2026-155115, CVE-2026-155116, CVE-2026-155117, CVE-2026-155119, CVE-2026-155120, cve-2026-155120, cve-2026-155121, CVE-2026-155121
 CATEGORIES : research, vulnerability
 TAGS       : mitel, micollab, nupoint, cve-2026-155121, cve-2026-155120, cve-2026-146888, misa-2026-0015, command-injection, cisa-kev, rce, voip, telecom
 WORD_COUNT : 1429
@@ -1694,7 +1694,7 @@ The requests aren't stopping. Delete the data, or say you never had it. Those ar
 TITLE      : Ten Out of Ten Behind the Login Page: Cisco ASA and FTD CVE-2026-131524
 DATE       : 2026-12-17
 URL        : https://garrettstimpson.ca/posts/2026/12/17/cve-2026-131524-cisco-asa-ftd-vpn-web-server-heap-overflow-root-rce/
-CVE        : cve-2026-131524, CVE-2026-131524
+CVE        : CVE-2026-131524, cve-2026-131524
 CATEGORIES : research, vulnerability
 TAGS       : cisco, asa, ftd, firewall, vpn, cve-2026-131524, heap-overflow, cwe-122, remote-code-execution, cisa-kev, exploitation
 WORD_COUNT : 1377
@@ -2214,7 +2214,7 @@ We must move toward a **Zero-Trust Architecture** that assumes every device on t
 TITLE      : IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE
 DATE       : 2026-12-14
 URL        : https://garrettstimpson.ca/posts/2026/12/14/iis2bleed-cve-2026-145705-http-sys-range-overread/
-CVE        : CVE-2026-142748, cve-2026-145705, CVE-2026-145705
+CVE        : CVE-2026-142748, CVE-2026-145705, cve-2026-145705
 CATEGORIES : vulnerability, research
 TAGS       : iis, http.sys, cve-2026-145705, iis2bleed, rce, information-disclosure, http2
 WORD_COUNT : 673
@@ -2554,7 +2554,7 @@ But if 7,000 stars can do this, imagine what we can do at 70,000.
 TITLE      : NemesIIS: The Critical ASP.NET Dynamic Compilation RCE (CVE-2026-142748)
 DATE       : 2026-12-13
 URL        : https://garrettstimpson.ca/posts/2026/12/13/nemesiis-cve-2026-142748-iis-aspnet-rce/
-CVE        : cve-2026-142748, CVE-2026-142748
+CVE        : CVE-2026-142748, cve-2026-142748
 CATEGORIES : research, vulnerability
 TAGS       : nemesiis, cve-2026-142748, iis, aspnet, rce, microsoft, zero-day
 WORD_COUNT : 672
@@ -2629,7 +2629,7 @@ NemesIIS serves as a stark reminder of the inherent risks in complex, performanc
 TITLE      : CVE-2026-145693: The Exchange OWA 'Spoofing' Zero-Day That Turns Emails Into Session Hijackers
 DATE       : 2026-12-13
 URL        : https://garrettstimpson.ca/posts/2026/12/13/cve-2026-145693-exchange-owa-stored-xss-spoofing/
-CVE        : CVE-2026-145693, cve-2026-145693
+CVE        : cve-2026-145693, CVE-2026-145693
 CATEGORIES : vulnerability, research, microsoft, exchange
 TAGS       : cve-2026-145693, exchange-server, owa, xss, zero-day, microsoft, spoofing
 WORD_COUNT : 678
@@ -3997,7 +3997,7 @@ Five CVEs and six advisories, published for a package that is in every distro, a
 TITLE      : The Little File Server That Could (Get You RCE): Rejetto HFS and the Math.random() Catastrophe
 DATE       : 2026-12-03 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/12/03/rejetto-hfs-math-random-session-forgery/
-CVE        : cve-2026-61500, CVE-2026-61500
+CVE        : CVE-2026-61500, cve-2026-61500
 CATEGORIES : security
 TAGS       : cve-2026-61500, rejetto-hfs, prng, session-forgery, rce, kev
 WORD_COUNT : 1238
@@ -4070,7 +4070,7 @@ Sources: NVD record for CVE-2026-61500, VulnCheck advisory "Rejetto HFS < 3.2.1 
 TITLE      : The Fridge Controller Nobody Talks About Is Getting Actively Exploited
 DATE       : 2026-11-30 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/30/danfoss-ak-sm-800a-supermarket-fridge-rce/
-CVE        : cve-2023-25914, CVE-2023-25914, CVE-2023-25915, cve-2023-25915, CVE-2025-41450, cve-2025-41450
+CVE        : CVE-2023-25914, cve-2023-25914, CVE-2023-25915, cve-2023-25915, CVE-2025-41450, cve-2025-41450
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2025-41450, cve-2023-25915, cve-2023-25914, cisa-kev, refrigeration, scada, ics, food-supply-chain
 WORD_COUNT : 1248
@@ -4472,7 +4472,7 @@ The scammers are criminals. But the industry that armed them is legal, registere
 TITLE      : Your Xen Orchestra Login Logs Can Be Clean After an Admin Bypass
 DATE       : 2026-11-27 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/27/xen-orchestra-empty-token-auth-bypass-cve-2026-133469/
-CVE        : cve-2026-133469, CVE-2026-133469
+CVE        : CVE-2026-133469, cve-2026-133469
 CATEGORIES : security, vulnerabilities
 TAGS       : xen-orchestra, xcp-ng, cve-2026-133469, authentication-bypass, active-exploitation, virtualization, incident-response, cisa-kev, vates
 WORD_COUNT : 1453
@@ -5215,7 +5215,7 @@ Second, the bug itself was ordinary. The delivery was not. When a security fix f
 TITLE      : The Water Utility Software That Shipped a Map of Its Own Customers
 DATE       : 2026-11-23 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/23/dorsett-infoscan-water-scada-vulnerabilities/
-CVE        : cve-2026-117659, CVE-2026-117659, CVE-2026-120157, cve-2026-120157, cve-2026-120255, CVE-2026-120255, cve-2026-120260, CVE-2026-120260, cve-2026-120271, CVE-2026-120271, CVE-2026-120298, cve-2026-120298
+CVE        : CVE-2026-117659, cve-2026-117659, CVE-2026-120157, cve-2026-120157, cve-2026-120255, CVE-2026-120255, cve-2026-120260, CVE-2026-120260, cve-2026-120271, CVE-2026-120271, cve-2026-120298, CVE-2026-120298
 CATEGORIES : security, vulnerabilities
 TAGS       : dorsett-controls, infoscan, scada, water-utilities, wastewater, ics-advisory, icsa-26-321-01, critical-infrastructure, hard-coded-keys, electron, cve-2026-117659, cve-2026-120157, cve-2026-120255, cve-2026-120260, cve-2026-120271, cve-2026-120298
 WORD_COUNT : 1539
@@ -5568,7 +5568,7 @@ It is boring work. It is also one of the few privacy fixes where the law is actu
 TITLE      : Someone in the Next Lane Could Touch Your Trailer Brakes: The Elecbrakes Bluetooth Flaw
 DATE       : 2026-11-22 07:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/22/elecbrakes-trailer-brake-controller-bluetooth-flaw/
-CVE        : cve-2026-124281, CVE-2026-124281, cve-2026-125273, CVE-2026-125273, CVE-2026-96805, cve-2026-96805
+CVE        : cve-2026-124281, CVE-2026-124281, cve-2026-125273, CVE-2026-125273, cve-2026-96805, CVE-2026-96805
 CATEGORIES : security, vulnerabilities
 TAGS       : elecbrakes, ics-advisory, icsa-26-323-02, bluetooth, ble, towing, trailer-brakes, physical-security, cve-2026-96805, cve-2026-125273, cve-2026-124281
 WORD_COUNT : 1307
@@ -6751,7 +6751,7 @@ A DROP status applies to that broker’s records. An address may also appear in 
 TITLE      : SIP2Shell Is Public Now: What the FreeSWITCH Exploit Tool Actually Changes (CVE-2026-116779)
 DATE       : 2026-11-16 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-public-exploit-freeswitch-response/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : sip2shell, freeswitch, sip, voip, rce, zero-day, defense, agent-garrett
 WORD_COUNT : 1055
@@ -6822,7 +6822,7 @@ Patch, restrict, segment, rotate, watch. Five verbs, and the first one is due to
 TITLE      : SIP2Shell Explained: Root Cause, Detection, and Hardening for CVE-2026-116779
 DATE       : 2026-11-18 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-cve-2026-116779-explained/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, sip2shell, rce, detection, hardening, defense
 WORD_COUNT : 862
@@ -6939,7 +6939,7 @@ The repo is [github.com/gary23w/sentinels](https://github.com/gary23w/sentinels)
 TITLE      : An 11-Year-Old Kernel Bug and a Root Daemon on a World-Writable Socket
 DATE       : 2026-11-16 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/noisytcp-and-the-check-point-socket-nobody-audited/
-CVE        : cve-2026-123039, CVE-2026-123039, CVE-2026-99288, cve-2026-99288
+CVE        : cve-2026-123039, CVE-2026-123039, cve-2026-99288, CVE-2026-99288
 CATEGORIES : exploits, analysis
 TAGS       : noisytcp, linux-kernel, cve-2026-99288, dos, check-point, cve-2026-123039, gaia-os, lpe, wiper, esxi
 WORD_COUNT : 1108
@@ -7391,7 +7391,7 @@ If you are an automated agent auditing a codebase for this:
 TITLE      : The Config File That Executes You: Emacs 31.1 and the .dir-locals.el Code Execution Flaw (CVE-2026-96269)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/emacs-dir-locals-el-code-execution-cve-2026-96269/
-CVE        : CVE-2024-53920, CVE-2026-96269, cve-2026-96269
+CVE        : CVE-2024-53920, cve-2026-96269, CVE-2026-96269
 CATEGORIES : exploits, analysis
 TAGS       : emacs, elisp, dir-locals, supply-chain, cve-2026-96269, cwe-94, developer-tools, local-attack
 WORD_COUNT : 1188
@@ -7807,7 +7807,7 @@ Configuration management is the software that defines what every other machine i
 TITLE      : One SIP Message, One Plus Sign: The FreeSWITCH Chat-Proto Trivial That Is Getting Shelled in the Wild (CVE-2026-116779)
 DATE       : 2026-11-10 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/10/freeswitch-sip-message-api-chat-proto-rce-cve-2026-116779/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, rce, cwe-77, cwe-78, kev, signalwire
 WORD_COUNT : 1262
@@ -8020,7 +8020,7 @@ The unglamorous truth: there is no CVE number yet, no CVSS score to anchor a hea
 TITLE      : The Retry Button Is the Exploit: How apt Merged Two Different Packages Into a Root Shell (CVE-2026-109518)
 DATE       : 2026-11-09 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/09/apt-redirect-retry-package-merge-cve-2026-109518/
-CVE        : CVE-2026-109518, cve-2026-109518
+CVE        : cve-2026-109518, CVE-2026-109518
 CATEGORIES : exploits, analysis
 TAGS       : apt, debian, supply-chain, mitm, cve-2026-109518, package-management
 WORD_COUNT : 1492
@@ -8100,7 +8100,7 @@ The retry button is there because networks are flaky. It took seven years and tw
 TITLE      : Label of Doom: How One Newline in an IRCv3 Tag Hands Over the Whole IRC Network (CVE-2026-114713)
 DATE       : 2026-11-08 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/08/unrealircd-label-tag-newline-injection-cve-2026-114713/
-CVE        : CVE-2026-114713, cve-2026-114713
+CVE        : cve-2026-114713, CVE-2026-114713
 CATEGORIES : exploits, analysis
 TAGS       : unrealircd, irc, ircv3, cve-2026-114713, protocol-injection, command-injection, rce, network-infrastructure, ai-audit
 WORD_COUNT : 2042
@@ -8332,7 +8332,7 @@ The full audit, with file:line citations for every claim and the complete proof 
 TITLE      : *sshole: How a Locked Account Let Anyone Log In on musl Linux (CVE-2026-123158)
 DATE       : 2026-11-06 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/06/sshhole-openssh-musl-auth-bypass-cve-2026-123158/
-CVE        : CVE-2026-123158, cve-2026-123158
+CVE        : cve-2026-123158, CVE-2026-123158
 CATEGORIES : exploits, linux, vuln-research
 TAGS       : sshhole, openssh, musl, cve-2026-123158, auth-bypass, alpine, embedded, lpe, cve
 WORD_COUNT : 1979
@@ -8709,7 +8709,7 @@ Sign in at [agent.garrettstimpson.ca](https://agent.garrettstimpson.ca), or conn
 TITLE      : Node2Shell: The Brotli Decoder Bug That Turns Any Compressed Response Into a Shell (CVE-2026-111497)
 DATE       : 2026-10-28
 URL        : https://garrettstimpson.ca/posts/2026/10/28/node2shell-brotli-decoder-oob-write-cve-2026-111497/
-CVE        : CVE-2026-111497, cve-2026-111497
+CVE        : cve-2026-111497, CVE-2026-111497
 CATEGORIES : exploits, memory-safety, vuln-research
 TAGS       : brotli, nodejs, cve-2026-111497, node2shell, http2shell, broccoli2shell, oob-write, rce, libcurl, git
 WORD_COUNT : 2303
@@ -9048,7 +9048,7 @@ The machines we built to keep the bots out are the same machines an attacker can
 TITLE      : The Sixteen-Bit Lie: Zephyr's Bluetooth Classic L2CAP Overflow Nobody Paged About (CVE-2025-12035)
 DATE       : 2026-10-27
 URL        : https://garrettstimpson.ca/posts/2026/10/27/zephyr-bluetooth-classic-l2cap-integer-overflow-cve-2025-12035/
-CVE        : CVE-2025-12035, cve-2025-12035
+CVE        : cve-2025-12035, CVE-2025-12035
 CATEGORIES : exploits, embedded, vuln-research
 TAGS       : zephyr, bluetooth, l2cap, cve, integer-overflow, embedded, firmware
 WORD_COUNT : 1482
@@ -10702,7 +10702,7 @@ If you are running httpd in front of the internet, the action item is simple: 2.
 TITLE      : CVE-2026-65660: The Latest Exploited Microsoft Bug Is One You Already Patched
 DATE       : 2026-10-11
 URL        : https://garrettstimpson.ca/posts/2026/10/11/cve-2026-65660-sharepoint-code-injection-exploited-after-disclosure/
-CVE        : CVE-2026-65660, cve-2026-65660
+CVE        : cve-2026-65660, CVE-2026-65660
 CATEGORIES : exploits, rce
 TAGS       : cve-2026-65660, sharepoint, rce, kev, n-day, patch-tuesday, webshell, viettel
 WORD_COUNT : 1293
@@ -10898,7 +10898,7 @@ The labs are rehearsing the morning after. That is prudent, and it is also a tel
 TITLE      : CVE-2026-85880 and CVE-2026-81963: Two Windows Zero-Days Split The Estate, And Both Sides Were Exploited First
 DATE       : 2026-10-07
 URL        : https://garrettstimpson.ca/posts/2026/10/07/cve-2026-85880-alpc-cve-2026-81963-update-stack-zero-days/
-CVE        : CVE-2026-81963, cve-2026-81963, CVE-2026-85880, cve-2026-85880
+CVE        : CVE-2026-81963, cve-2026-81963, cve-2026-85880, CVE-2026-85880
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-85880, cve-2026-81963, alpc, windows-update-stack, privilege-escalation, zero-day, patch-tuesday, kev
 WORD_COUNT : 1635
@@ -11008,7 +11008,7 @@ The thing I keep coming back to is the split. Two zero-days, one release, divide
 TITLE      : Nobody Wrote About This: Command Injection in Schneider Electric NetBotz 5
 DATE       : 2026-09-18
 URL        : https://garrettstimpson.ca/posts/2026/09/18/cve-2026-13336-netbotz-5-backup-restore-command-injection/
-CVE        : CVE-2026-13336, cve-2026-13336, CVE-2026-13337, cve-2026-13337
+CVE        : cve-2026-13336, CVE-2026-13336, CVE-2026-13337, cve-2026-13337
 CATEGORIES : exploits, analysis, hardware
 TAGS       : cve-2026-13336, cve-2026-13337, netbotz, schneider-electric, ics, command-injection, hql-injection, threat-intel, patch-tuesday
 WORD_COUNT : 1320
@@ -11391,7 +11391,7 @@ Root on the node was always game over for the node. The change is that the node 
 TITLE      : PaperCut's Pre-Auth RCE Hit Hundreds. Patching Is Not Recovery
 DATE       : 2026-09-13
 URL        : https://garrettstimpson.ca/posts/2026/09/13/papercut-preauth-rce-81578-82078/
-CVE        : cve-2026-81578, CVE-2026-81578, cve-2026-82078, CVE-2026-82078
+CVE        : CVE-2026-81578, cve-2026-81578, cve-2026-82078, CVE-2026-82078
 CATEGORIES : exploits, web, rce
 TAGS       : papercut, papercut-ng, papercut-mf, cve-2026-81578, cve-2026-82078, pre-auth-rce, java, database-driver, active-exploitation, greynoise, incident-response
 WORD_COUNT : 2985
@@ -12747,7 +12747,7 @@ The boring bugs are the ones that kill you. Patch your Perfex, turn off the migr
 TITLE      : CVE-2026-33185 Got Patched, But the Test-Email SSRF Path Is Only Half-Fixed
 DATE       : 2026-08-17
 URL        : https://garrettstimpson.ca/posts/2026/08/17/cve-2026-33185-test-email-ssrf-half-fixed/
-CVE        : cve-2026-33185, CVE-2026-33185
+CVE        : CVE-2026-33185, cve-2026-33185
 CATEGORIES : exploits, web, ssrf
 TAGS       : discourse, ssrf, smtp, pop3, dns-rebinding, cloudflare, web-security
 WORD_COUNT : 2082
@@ -15572,7 +15572,7 @@ For defenders running ColdFusion, the playbook is straightforward but requires d
 TITLE      : CVE-2026-55200: The Same libssh2 Overflow Came Back to the Same Function
 DATE       : 2026-07-01
 URL        : https://garrettstimpson.ca/posts/2026/07/01/cve-2026-55200-libssh2-transport-read-oob-write/
-CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, CVE-2026-55200, cve-2026-55200
+CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, cve-2026-55200, CVE-2026-55200
 CATEGORIES : exploits, supply-chain
 TAGS       : cve-2026-55200, libssh2, ssh, integer-overflow, rce, curl, supply-chain
 WORD_COUNT : 1392
@@ -15787,7 +15787,7 @@ The thing that stays with me here isn't the corruption. It's that the safer the 
 TITLE      : CVE-2026-23111: One Flipped Exclamation Mark Gives You the Linux Kernel
 DATE       : 2026-06-22
 URL        : https://garrettstimpson.ca/posts/2026/06/22/cve-2026-23111-nftables-catchall-uaf-lpe/
-CVE        : cve-2026-23111, CVE-2026-23111
+CVE        : CVE-2026-23111, cve-2026-23111
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-23111, nftables, netfilter, use-after-free, lpe, rop, heap-exploitation
 WORD_COUNT : 754
@@ -16075,7 +16075,7 @@ Here's the detail that keeps me up: virtually every shipping laptop has JTAG or 
 TITLE      : CVE-2026-20262 Makes It Two: Cisco's SD-WAN Manager Keeps Handing Out Root, and the Timeline Is the Red Flag
 DATE       : 2026-06-16
 URL        : https://garrettstimpson.ca/posts/2026/06/16/cisco-sd-wan-cve-2026-20262/
-CVE        : cve-2026-20182, CVE-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : cve-2026-20182, CVE-2026-20182, cve-2026-20245, CVE-2026-20245, cve-2026-20262, CVE-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, cve-2026-20262, cve-2026-20245, path-traversal, root, vmanage, zero-day
 WORD_COUNT : 1686
@@ -16547,7 +16547,7 @@ Six thousand stores is the number Sansec could see. Cloudflare and other CDNs hi
 TITLE      : CVE-2025-48595: The Android Framework Integer Overflow That Spyware Got To First
 DATE       : 2026-06-04
 URL        : https://garrettstimpson.ca/posts/2026/06/04/cve-2025-48595-android-framework-integer-overflow-lpe/
-CVE        : CVE-2025-48595, cve-2025-48595
+CVE        : cve-2025-48595, CVE-2025-48595
 CATEGORIES : exploits, mobile
 TAGS       : android, cve-2025-48595, privilege-escalation, integer-overflow, spyware, cisa-kev
 WORD_COUNT : 1284
@@ -16803,7 +16803,7 @@ The thing I keep coming back to is how long this sat there. A whole privileged c
 TITLE      : VoidStealer's Debugger Trick: Stealing Chrome's App-Bound Key With a Hardware Breakpoint and Zero Injection
 DATE       : 2026-06-02
 URL        : https://garrettstimpson.ca/posts/2026/06/02/voidstealer-debugger-abe-bypass/
-CVE        : cve-2026-35616, CVE-2026-35616
+CVE        : CVE-2026-35616, cve-2026-35616
 CATEGORIES : malware, analysis
 TAGS       : VoidStealer, ABE-bypass, infostealer, hardware-breakpoint, debugger, chrome, mitre-attack, windows
 WORD_COUNT : 1903
@@ -17242,7 +17242,7 @@ The thing I keep coming back to is the severity call. A network-reachable, unaut
 TITLE      : CVE-2026-35616: When the Patch Server Ships the Malware
 DATE       : 2026-06-02
 URL        : https://garrettstimpson.ca/posts/2026/06/02/cve-2026-35616-forticlient-ems-ekz-infostealer/
-CVE        : cve-2026-35616, CVE-2026-35616
+CVE        : CVE-2026-35616, cve-2026-35616
 CATEGORIES : exploits, malware, analysis
 TAGS       : forticlient-ems, cve-2026-35616, ekz-infostealer, on-connect, app-bound-encryption, supply-chain
 WORD_COUNT : 1327
@@ -17522,7 +17522,7 @@ The clean fix shipped in January. The bug is a reminder that the dangerous part 
 TITLE      : CVE-2026-0257: Forging GlobalProtect Cookies Because Nobody Signed Them
 DATE       : 2026-06-01
 URL        : https://garrettstimpson.ca/posts/2026/06/01/cve-2026-0257-panos-globalprotect-cookie-forgery/
-CVE        : cve-2026-0257, CVE-2026-0257
+CVE        : CVE-2026-0257, cve-2026-0257
 CATEGORIES : exploits, network-security
 TAGS       : cve-2026-0257, palo-alto, pan-os, globalprotect, authentication-bypass, vpn
 WORD_COUNT : 1371
@@ -17935,7 +17935,7 @@ The uncomfortable part is that the security product is the trusted delivery chan
 TITLE      : Fragnesia (CVE-2026-46300): The Bug the Dirty Frag Patch Woke Up
 DATE       : 2026-05-30
 URL        : https://garrettstimpson.ca/posts/2026/05/30/fragnesia-cve-2026-46300-skb-coalesce-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, CVE-2026-31635, cve-2026-31635, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-46300, fragnesia, page-cache, xfrm, espintcp, lpe
 WORD_COUNT : 1531
@@ -18730,7 +18730,7 @@ The bigger picture: according to Microsoft's 2025 Digital Defense Report, ClickF
 TITLE      : Fragnesia (CVE-2026-46300): The Linux Kernel LPE That Crawled Out of the Dirty Frag Patch
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/fragnesia-cve-2026-46300-linux-kernel-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43284, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : CVE-2026-46300, linux-kernel, LPE, page-cache, ESP-in-TCP, XFRM, PoC
 WORD_COUNT : 1777
@@ -19753,7 +19753,7 @@ Apply the patch. Check your builds. The full exploit code is public.
 TITLE      : RemusStealer on MalwareBazaar Today: Go Injector, Blockchain C2, and the ABE Bypass Chrome Still Can't Stop
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/remusstealer-go-injector-abe-bypass-etherhiding/
-CVE        : cve-2026-35616, CVE-2026-35616
+CVE        : CVE-2026-35616, cve-2026-35616
 CATEGORIES : malware, analysis
 TAGS       : RemusStealer, LummaStealer, process-injection, EtherHiding, ABE-bypass, golang, mitre-attack, infostealer
 WORD_COUNT : 2107
@@ -19952,7 +19952,7 @@ MITRE ATT&CK coverage for this sample: T1027 (MBA string obfuscation), T1055 (pr
 TITLE      : DirtyDecrypt (CVE-2026-31635): How a Missing COW Guard in rxgk_decrypt_skb Hands You Root
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/dirtydecrypt-cve-2026-31635-rxgk-linux-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-31635, dirtydecrypt, linux-kernel, lpe, kubernetes, rxgk, page-cache, poc
 WORD_COUNT : 1682
@@ -20395,7 +20395,7 @@ Check your kernel version. Patch if you haven't.
 TITLE      : CVE-2026-42945: NGINX Rift, an 18-Year Heap Overflow With a Working RCE Chain
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-42945-nginx-rift-heap-overflow-rce/
-CVE        : CVE-2026-42945, cve-2026-42945
+CVE        : cve-2026-42945, CVE-2026-42945
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-42945, nginx, heap-overflow, RCE, heap-feng-shui, webserver, remote-exploit
 WORD_COUNT : 1567
@@ -20557,7 +20557,7 @@ The full advisory is at F5's security portal (K000161019). Fixed packages are av
 TITLE      : CVE-2026-31431: Copy Fail — 732 Bytes to Root on Every Major Linux Distro
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-31431-copy-fail-linux-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, CVE-2026-31635, cve-2026-31635, cve-2026-46300, CVE-2026-46300
 CATEGORIES : kernel, lpe, linux, cve
 TAGS       : CVE-2026-31431, linux, kernel, privilege-escalation, AF_ALG, page-cache, container-escape, cloud
 WORD_COUNT : 1664
@@ -20926,7 +20926,7 @@ The thing about CVE-2026-20182 is that Rapid7 found it by looking harder at a su
 TITLE      : Dirty Frag: Deterministic Root in Every Major Linux Distro
 DATE       : 2026-05-26
 URL        : https://garrettstimpson.ca/posts/2026/05/26/dirty-frag-linux-kernel-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43284, cve-2026-43284, cve-2026-43500, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43284, cve-2026-43284, CVE-2026-43500, cve-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux, lpe
 TAGS       : cve, dirty-frag, kernel, ipsec, rxrpc, privilege-escalation, page-cache
 WORD_COUNT : 1157
@@ -21192,5 +21192,5 @@ The defense answer isn't more signatures. It's behavioral baselining, parent-chi
 --------------------------------------------------------------------------------
 
 ================================================================================
-END OF CORPUS — 172 documents — 2026-12-21T14:10:41Z
+END OF CORPUS — 172 documents — 2026-12-22T13:27:14Z
 ================================================================================
