@@ -13,6 +13,8 @@ html:root[data-color-mode="light"][data-color-styles]{
 html[data-color-mode="light"]{background:#fff;color-scheme:light}
 html[data-color-mode="dark"]{color-scheme:dark}
 html[data-color-mode="light"] .storm-reading-shade{background:linear-gradient(90deg,#ffffffd9,#ffffff7a 55%,#ffffffd9)!important}
+/* Faint in light mode, so it stays behind the reading. */
+html[data-color-mode="light"] #storm-canvas{opacity:.3}
 html[data-color-mode="light"] :is(.funnel-brand,.signin-brand) img{filter:brightness(0)!important}
 /* Inverting the black mark and turning the hue back leaves a white agent with the green eye. */
 html[data-color-mode="dark"] :is(.site-title,.footer-brand,.error-404) img{filter:invert(1) hue-rotate(180deg)}
