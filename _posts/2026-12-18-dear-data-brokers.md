@@ -13,7 +13,7 @@ description: "An open letter to data brokers: delete means delete, say so if you
 
 Dear data brokers,
 
-Since none of you paid attention in school, or when you registered as a data broker, here it is one more time. Take notes. There will be a test.
+Couldn't cut it in school? Good news: in most countries, data brokering asks for no formal licence and no schooling. Just other people's home addresses and nothing better to do. So here is the class you were never good enough to get into, slowly, one more time. Take notes. There will be a test.
 
 ## Lesson 1: Delete means delete
 
