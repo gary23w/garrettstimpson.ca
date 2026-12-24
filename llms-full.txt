@@ -1,7 +1,7 @@
 ================================================================================
 GARRETTSTIMPSON.CA — SECURITY RESEARCH CORPUS
 ================================================================================
-GENERATED    : 2026-12-24T13:12:13Z
+GENERATED    : 2026-12-24T17:59:22Z
 AUTHOR       : Garrett Stimpson
 PROFILE      : Garrett Stimpson has relentlessly advanced within cybersecurity for 10+ years across offensive security, defensive operations, and security engineering.
 SITE         : https://garrettstimpson.ca
@@ -17,142 +17,104 @@ FORMAT: Each <DOCUMENT> block contains a complete research post.
 
 <DOCUMENT id="001" type="security-research-post">
 <FRONTMATTER>
-TITLE      : Where Does Agent Garrett Work? Everywhere, and Here Is the List
-DATE       : 2026-12-24 07:00:00 -0500
-URL        : https://garrettstimpson.ca/posts/2026/12/24/where-agent-garrett-works-data-broker-coverage/
-CVE        : none
-CATEGORIES : agent-garrett, privacy
-TAGS       : agent-garrett, data-brokers, data-removal, privacy, opt-out, gdpr, ccpa
-WORD_COUNT : 1572
-EXCERPT    : Anyone can use Agent Garrett, in any country. How many data brokers he can write to depends on where you live. Here are the numbers for each country and US state, where the lists come from and which law your letter cites.
+TITLE      : The Media Library and the Blog Engine: Quantum CatDV and Six Apart Movable Type Land in CISA KEV
+DATE       : 2026-12-24
+URL        : https://garrettstimpson.ca/posts/2026/12/24/catdv-movable-type-cve-2026-156441-156442-125615-144980-kev/
+CVE        : cve-2026-125615, CVE-2026-125615, CVE-2026-139968, CVE-2026-144980, cve-2026-144980, CVE-2026-150519, CVE-2026-154040, cve-2026-156441, CVE-2026-156441, cve-2026-156442, CVE-2026-156442
+CATEGORIES : research, vulnerability
+TAGS       : catdv, quantum, squarebox, cve-2026-156441, cve-2026-156442, movable-type, six-apart, powercms, cve-2026-125615, cve-2026-144980, cwe-306, cwe-89, cwe-78, cwe-203, cisa-kev, zero-day, web-security
+WORD_COUNT : 1583
+EXCERPT    : On December 23, 2026 CISA added four CVEs to its KEV catalog from two products almost nobody patches: Quantum CatDV Server, a media asset manager, and Six Apart Movable Type, a blogging platform. CatDV's pair is a zero-day chain that let an attacker mint an administrator account and then write files through the reporting feature. Movable Type's pair is an unauthenticated OS command injection in mt-wizard.cgi and a Data API information leak. All four carry a December 26 deadline.
 </FRONTMATTER>
 <BODY>
-**Agent Garrett works everywhere. You can sign up from any country.** What changes from place to place is how many data brokers he has a reason to contact for you. Someone in California has more than 600. Someone in the United Kingdom has 43. In many countries, the list is still empty.
+Most of the KEV catalog is the usual parade of VPN appliances, firewalls and enterprise platforms. Then there are the entries that make you stop and read the vendor name twice. On December 23, 2026, CISA added four CVEs from two products that almost nobody has on a patch calendar: **Quantum CatDV Server**, a media asset management system used by broadcasters and post-production houses, and **Six Apart Movable Type**, a blogging and content platform that has been running on the internet for two decades.
 
-This page gives you the number for where you live, explains where the lists come from and shows what to check in your account. The counts are from December 24, 2026. They change as we add brokers and take others off.
+Both vendors say the same thing in their own advisories: exploitation has already been observed. All four entries carry a **December 26, 2026** due date, three days from the date they were added. That is the shortest window CISA routinely issues.
 
-## Why you don't get all 800+
+## At a Glance
 
-Our [registry has more than 800 brokers](https://agent.garrettstimpson.ca/remove). That is the whole list, for everyone, worldwide. Nobody is matched with all of it.
+| CVE | Product | Type | CVSS | Added | Due |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [CVE-2026-156441](https://nvd.nist.gov/vuln/detail/CVE-2026-156441) | Quantum CatDV Server | Missing authentication (CWE-306) | 9.1 Critical | 2026-12-23 | 2026-12-26 |
+| [CVE-2026-156442](https://nvd.nist.gov/vuln/detail/CVE-2026-156442) | Quantum CatDV Server | SQL injection (CWE-89) | 7.7 High | 2026-12-23 | 2026-12-26 |
+| [CVE-2026-125615](https://nvd.nist.gov/vuln/detail/CVE-2026-125615) | Six Apart Movable Type | OS command injection (CWE-78) | 9.8 Critical | 2026-12-23 | 2026-12-26 |
+| [CVE-2026-144980](https://nvd.nist.gov/vuln/detail/CVE-2026-144980) | Six Apart Movable Type | Observable discrepancy (CWE-203) | 7.5 High | 2026-12-23 | 2026-12-26 |
 
-A removal request has to tell the broker who you are. Sending your name and email to a marketing firm that only covers Sweden does nothing for you if you live in Ohio. It just gives one more company your details. So before a letter goes out, Garrett checks that the broker covers the place you live. If we haven't found evidence that it does, he leaves it alone.
+## Quantum CatDV: A Zero-Day Chain, Not a Single Bug
 
-## How many brokers cover where you live
+The CatDV pair is the more interesting of the two, because Quantum's bulletin describes an actual attack sequence rather than two independent flaws.
 
-These are companies that hold personal or household data. The "Work lists" column counts databases of work contacts, which need [your extra permission](#work-contact-databases). Where places share a row, each one has that number.
+The company says it identified "previously unknown vulnerabilities affecting CatDV Server that were exploited during a confirmed security incident involving a customer running CatDV Server 10.8.0." The sequence, in Quantum's own words:
 
-### United States
+1. Attackers exploited a vulnerability in CatDV to **create unauthorized administrator user accounts**.
+2. They used those accounts to **obtain authenticated access** to the application.
+3. Once authenticated, they exploited **CatDV's reporting functionality**, enabling them to **write files to the underlying server**.
 
-| Where you live | <span style="white-space:nowrap">Brokers</span> | Work lists |
-| --- | ---: | ---: |
-| California | 627 | 3 |
-| Texas | 442 | 2 |
-| Oregon | 393 | 3 |
-| Colorado | 19 | 1 |
-| Connecticut, Florida, New Jersey, Ohio, Utah, Virginia | 18 | 1 |
-| Alaska, Delaware, Louisiana, Rhode Island | 16 | 1 |
-| District of Columbia | 8 | 1 |
-| Every other state | 17 | 1 |
+That maps cleanly onto the two CVEs. **CVE-2026-156441** is the account-creation step: a missing authentication check for a critical function, rated **9.1** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N`), reachable by a remote unauthenticated attacker. **CVE-2026-156442** is the reporting step: an SQL injection rated **7.7** (`CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:N`), which requires the authenticated, privileged position the first bug hands you.
 
-The gap between California and New York looks strange until you see where the names come from. California, Texas and Oregon make data brokers register with the state, and they publish the results. A company on California's registry has told California it is a data broker. That gives us a solid reason to write to it for a Californian. It doesn't tell us the company holds records on people in New York, so we don't assume it.
+The chain is the point. Neither bug is a full compromise on its own. Together, they take an unauthenticated attacker to file writes on the server.
 
-The brokers counted in the other states are ones we could tie to that state or to the whole country. Public-record and people-search sites are typical examples.
+Quantum's impact statement is blunt about what that means: an attacker could "execute unauthorized commands on the server," "access sensitive system information," "access credentials and authentication information available to the compromised server," and "modify server configuration or data." The company adds that there is "currently no confirmed evidence of data deletion or corruption."
 
-### Everywhere else
+### Affected versions and fix
 
-| Where you live | <span style="white-space:nowrap">Brokers</span> | Work lists |
-| --- | ---: | ---: |
-| United Kingdom | 43 | 7 |
-| France | 23 | 3 |
-| Spain | 18 | 8 |
-| Germany | 14 | 8 |
-| Australia | 13 | 2 |
-| Italy | 11 | 2 |
-| Sweden | 10 | 3 |
-| Mainland China | 9 | 3 |
-| Switzerland | 8 | 2 |
-| Brazil | 7 | 2 |
-| Norway | 6 | 3 |
-| Canada, including Quebec | 5 | 3 |
-| New Zealand | 5 | 2 |
-| Argentina, Austria | 4 | 2 |
-| Belgium, Denmark, Finland, Portugal | 3 | 3 |
-| Poland, South Africa | 3 | 2 |
-| Iceland | 3 | 1 |
-| Mexico, Netherlands, Taiwan | 2 | 3 |
-| Czechia, India, Japan, Slovenia | 2 | 2 |
-| Chile | 2 | 1 |
+- **Affected:** all CatDV Server versions before **10.8.1**.
+- **Fixed:** CatDV Server **10.8.1**, released **December 4, 2026**.
+- The 10.8.1 release notes call it a "Mandatory critical security fix release" and list "Stricter validation of report SQL" among the changes, which is the CVE-2026-156442 fix surfacing in the changelog.
 
-**One broker each:** Albania, Bahrain, Bangladesh, Belarus, Bulgaria, Colombia, Costa Rica, Croatia, Cyprus, Ecuador, Egypt, Estonia, Ghana, Greece, Honduras, Hong Kong, Hungary, Indonesia, Iran, Ireland, Israel, Kazakhstan, Kuwait, Latvia, Lebanon, Lithuania, Luxembourg, Malaysia, Malta, Montenegro, Morocco, Oman, Pakistan, Paraguay, Peru, the Philippines, Qatar, Romania, Russia, Saudi Arabia, Serbia, Singapore, South Korea, Sri Lanka, Tanzania, Thailand, Togo, Türkiye, Ukraine, the United Arab Emirates and Uruguay.
+Quantum's workaround is not subtle: **"Temporarily take the CatDV Server offline until CatDV Server 10.8.1 can be installed."** Its recommended measures after upgrading are to run the CatDV Server background service as a non-system user, review CatDV user accounts and administrative privileges, restrict direct internet access to the server, and inspect the server for unexpected executable files.
 
-A few of these companies only take requests through their own form, or need a detail such as an email address or a local phone number. Your dashboard shows which ones apply to you.
+One naming note for anyone searching old inventory: CatDV was formerly **Square Box Systems**, and the release notes still live on squarebox.com. If your asset list says "Squarebox CatDV," it is the same product.
 
-### If your country isn't listed
+## Six Apart Movable Type: An Unauthenticated Command Injection in the Installer
 
-**We don't have a personal-data broker matched to your country yet.** No broker letters go out for you until we do. If you're thinking of paying mainly for broker removal, you should know that first.
+The Movable Type pair is a different story, and the more severe of the four by raw score.
 
-The rest of the service doesn't depend on a local broker. You can run the [free privacy search](https://agent.garrettstimpson.ca/scan), watch your own websites, check suspicious messages, and monitor your name, email and usernames. If a broker near you is selling people's details, [tell us about it](mailto:info@garrettstimpson.ca). A link to its privacy page helps.
+**CVE-2026-125615** is an OS command injection in **`mt-wizard.cgi`**, the installation wizard script. A remote unauthenticated attacker who sends a specially crafted request can execute arbitrary OS commands. The score is **9.8** under CVSS v3.0 (`CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`) and **9.3** under CVSS v4.0.
 
-## Where the lists come from
+Six Apart's December 1 advisory is explicit: the vulnerability is severe, and **"当社ではすでに攻撃を観測しています"** -- the company has already observed attacks. The same flaw affects **PowerCMS**, the Alfasado product built on the same codebase; Alfasado's own advisory (JVN47533099) recommends **deleting `mt-wizard.cgi`** outright as a mitigation.
 
-**State registries.** The California, Texas and Oregon lists are official, and you can read them yourself:
+The affected range is enormous because it includes end-of-life releases:
 
-- [California Data Broker Registry](https://cppa.ca.gov/data_broker_registry/)
-- [Texas Data Broker Registry](https://texas-sos.appianportalsgov.com/data-broker-registry)
-- [Oregon Data Broker Registry](https://dfr.oregon.gov/business/licensing/data-broker-registry/Pages/index.aspx)
+- Movable Type / Movable Type Advanced **9.3.1 and earlier** (9.3 series), **9.0.11 and earlier** (9.0 series), **8.8.7 and earlier** (8.8 series).
+- Movable Type Premium / Premium Advanced Edition, same version cutoffs.
+- **All EOL versions from Movable Type 3.3 onward**, which Six Apart says are also affected.
+- PowerCMS 7.00 through 7.2, 6.00 through 6.84, and 5.00 through 5.44.
 
-**Reviewed companies.** Most countries have no public registry to copy. For those, a broker is added when there is evidence that it covers a particular place, such as a local directory or its own published coverage. The evidence is public. Our open-source removal tool has a [source for each broker and market](https://github.com/gary23w/f-ck_data_brokers/blob/main/docs/batch-sources.csv), along with [how a broker qualifies](https://github.com/gary23w/f-ck_data_brokers/blob/main/docs/batch-coverage.md). Its totals differ from the ones here because it also counts forms you fill in yourself.
+Fixed in Movable Type **9.3.2**, **9.0.12**, **8.8.8** and Movable Type Premium **9.3.2**, **9.0.12**, **2.20**, released December 1, 2026.
 
-Being on the list means a company covers your area. It doesn't mean the company has a file on you. Often, the only way to find out is to ask.
+**CVE-2026-144980** is the second Movable Type entry, and it is a quieter bug: an "observable discrepancy" in the **Data API** that lets a remote unauthenticated attacker obtain sensitive information through list endpoints. It scores **7.5** under CVSS v3.0 (`CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`) and **8.7** under CVSS v4.0. Six Apart's December 22 advisory says attacks against this one have also been observed. It is fixed in **9.3.3**, **9.0.13**, **8.8.9** and Premium **9.3.3**, **9.0.13**, **2.21**.
 
-Agent Garrett isn't affiliated with any of these governments or registries.
+### The rest of the December 22 batch
 
-### Work-contact databases
+The 9.3.3 release fixed four CVEs, not one, and two of them are worth knowing about even though they are not in KEV:
 
-Some companies sell job titles, work emails and direct phone numbers. Being listed there can be useful to you, so Garrett doesn't contact them unless you turn on the separate work-contact permission in your removal details.
+- **CVE-2026-139968** -- remote code execution in the listing framework. Six Apart added a note on **December 24, 2026** saying attacks against this one have now been observed too.
+- **CVE-2026-154040** -- improper SQL execution in the listing framework's content field.
+- **CVE-2026-150519** -- arbitrary text can be embedded in the body of the password-reset email sent by the Data API.
 
-## Which privacy law your letter cites
+If you are patching Movable Type, patch to 9.3.3 (or the 9.0.13 / 8.8.9 line), not 9.3.2. The December 1 release closes the command injection; the December 22 release closes the rest.
 
-Where you live also decides what the letter says.
+## Why These Four Matter
 
-| Where you live | What the request is based on |
-| --- | --- |
-| California | California Consumer Privacy Act: delete my data, and don't sell or share it |
-| Other US states | Your state's privacy law and the broker's own privacy policy |
-| Quebec | Quebec's private-sector privacy law, as updated by Law 25 |
-| Rest of Canada | PIPEDA: consent withdrawn, please delete |
-| EU, Iceland, Liechtenstein, Norway | GDPR: erasure and objection |
-| United Kingdom | UK GDPR: erasure and objection |
+Two reasons.
 
-**The California and UK letters need your signature.** They tell the broker that you signed or wrote the permission. Until you've signed the authorization in your dashboard, those requests rely on the broker's privacy policy instead.
+First, **the products are invisible to normal vulnerability management**. CatDV is media infrastructure -- it sits next to storage and edit bays, often behind a vendor's remote-support arrangement, and it is rarely in the same asset inventory as the firewall. Movable Type is a blogging platform: it is frequently a decade-old install that someone stood up for a corporate blog and nobody has touched since. Neither shows up in a typical "critical internet-facing services" scan.
 
-Garrett also has letters written for another 38 places: Albania, Argentina, Australia, the Bahamas, Barbados, Bosnia and Herzegovina, Brazil, Chile, Colombia, Costa Rica, the Dominican Republic, Ecuador, El Salvador, Hong Kong, India, Israel, Jamaica, Japan, Kosovo, Mexico, Moldova, Montenegro, Nicaragua, North Macedonia, Panama, Paraguay, Peru, the Philippines, Serbia, Singapore, South Africa, South Korea, Switzerland, Taiwan, Thailand, Türkiye, Ukraine and Uruguay. Some of those places have a letter ready before they have a broker to send it to.
+Second, **the deadlines are three days**. CISA set December 26 for all four. When the catalog gives you a weekend, it is telling you the exploitation is happening now, not that it might.
 
-Elsewhere, the letter relies on the broker's privacy policy and whatever privacy law applies where you live. Some US states have no broad privacy law, so there the broker's own policy may be all we have to point to.
+## What Defenders Should Do
 
-A law in the letter doesn't guarantee a yes. Brokers can ask for verification, and most laws have exceptions.
+- **Find the installs.** Search for `CatDV` / `Squarebox` server processes and `mt.cgi` / `mt-wizard.cgi` on web roots. Include vendor-managed and lab systems.
+- **CatDV:** upgrade to **10.8.1**. If you cannot, take the server offline -- that is Quantum's own recommendation. Then review administrator accounts created since early December, check for unexpected executable files, and run the service as a non-system user.
+- **Movable Type:** upgrade to **9.3.3 / 9.0.13 / 8.8.9** (or Premium 9.3.3 / 9.0.13 / 2.21). If you cannot upgrade immediately, **delete `mt-wizard.cgi`** -- the installer has no business being reachable on a production blog -- and restrict the Data API.
+- **Hunt:** for CatDV, look for new administrator accounts and report definitions that write files. For Movable Type, look for requests to `mt-wizard.cgi` with unusual parameters, and for anomalous list-endpoint traffic against the Data API.
 
-## Does it work in the UK?
+Four CVEs, two products, one weekend. The obscure ones are the ones that never got patched.
 
-Yes. Choose **United Kingdom** as your country, whether you live in England, Scotland, Wales or Northern Ireland. The list includes people-search and phone directory sites such as 192.com and ukphonebook.com, along with marketing-data companies. Once you've signed the authorization, letters ask for erasure and object to further use under UK GDPR.
+---
 
-## What to check in your account
-
-1. **Open Data removal and look at your country.** In the US and Canada, choose your state or province too. If the country is missing or doesn't match your address, letters wait until you fix it.
-2. **Read your coverage line.** Once your details are saved, [your dashboard](https://agent.garrettstimpson.ca/dashboard#broker-panel) shows which place your coverage is based on.
-3. **Update it when you move.** Garrett checks your location again before sending. Requests already sent stay in your history.
-4. **Sign the authorization.** It lets Garrett show a broker your signed permission. In California and the UK, it also decides whether the letter can cite your privacy law.
-5. **Look for personal steps.** Some brokers only accept a form from you directly. Those are listed separately with a link.
-
-If you live in California, there is one more thing worth doing. The state's free [Delete Request and Opt-out Platform](https://privacy.ca.gov/) sends a single deletion request to every registered broker.
-
-## What a bigger number does and doesn't mean
-
-More brokers on the list means more companies to ask. Requests go out in batches and can take several months to get through. A sent letter isn't a deletion, and a broker with no record of you has nothing to delete.
-
-Your number can also go down. We take a company off when a review shows we shouldn't be contacting it.
-
-If you want to know what goes into each letter, read [how Agent Garrett guards your data during opt-outs](/posts/2026/12/14/how-agent-garrett-guards-your-data/). To do it yourself, start with the [free removal guide](https://agent.garrettstimpson.ca/remove#removal-guide). To have Garrett do it, [see the plans](https://agent.garrettstimpson.ca/remove#plans).
+*Sources: [Quantum security bulletins -- Zero-day CatDV Vulnerability](https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability), [CatDV Server 10 release notes](https://www.squarebox.com/download/ServerReleaseNotes.html), [Six Apart Movable Type 9.3.2 advisory](https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html), [Six Apart Movable Type 9.3.3 advisory](https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html), [JVN73624238](https://jvn.jp/en/jp/JVN73624238/), [JVN47533099](https://jvn.jp/en/jp/JVN47533099/), the CVE records for CVE-2026-156441, CVE-2026-156442, CVE-2026-125615 and CVE-2026-144980, and the CISA KEV catalog (2026.12.23).*
 </BODY>
 </DOCUMENT>
 
@@ -163,7 +125,7 @@ If you want to know what goes into each letter, read [how Agent Garrett guards y
 TITLE      : The ViewState That Signed Nothing: ONLYOFFICE Workspace CVE-2026-142119 and the Mono Deserialization RCE
 DATE       : 2026-12-23
 URL        : https://garrettstimpson.ca/posts/2026/12/23/onlyoffice-workspace-cve-2026-142119-viewstate-deserialization-rce/
-CVE        : CVE-2026-142119, cve-2026-142119
+CVE        : cve-2026-142119, CVE-2026-142119
 CATEGORIES : research, vulnerability
 TAGS       : onlyoffice, cve-2026-142119, viewstate, deserialization, cwe-502, cwe-345, mono, aspnet, rce, cisa-kev, airbus-seclab
 WORD_COUNT : 941
@@ -521,7 +483,7 @@ The next step is to put measured numbers into these formulas and see where they 
 TITLE      : The Backup That Opened a Database: Apple iOS 27.3.1 and the MobileBackup CVE-2026-145459 SQLite RCE
 DATE       : 2026-12-23
 URL        : https://garrettstimpson.ca/posts/2026/12/23/apple-ios-27-3-1-mobilebackup-cve-2026-145459-sqlite-rce/
-CVE        : cve-2026-114015, CVE-2026-114015, CVE-2026-145443, cve-2026-145443, CVE-2026-145459, cve-2026-145459
+CVE        : cve-2026-114015, CVE-2026-114015, cve-2026-145443, CVE-2026-145443, CVE-2026-145459, cve-2026-145459
 CATEGORIES : research, vulnerability
 TAGS       : apple, ios, ipados, cve-2026-145459, mobilebackup, sqlite, cve-2026-114015, boringssl, cve-2026-145443, webkit, private-relay, citizen-lab, zero-day, mobile-security
 WORD_COUNT : 1201
@@ -618,7 +580,7 @@ The other takeaway is about how these advisories read. A single sentence about "
 TITLE      : The Bind That Never Failed: VMware vCenter CVE-2026-123903 and the vmdir LDAP Authentication Bypass
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/vmware-vcenter-cve-2026-123903-vmdir-ldap-auth-bypass/
-CVE        : CVE-2026-123890, CVE-2026-123903, cve-2026-123903
+CVE        : CVE-2026-123890, cve-2026-123903, CVE-2026-123903
 CATEGORIES : research, vulnerability
 TAGS       : vmware, vcenter, cve-2026-123903, vmsa-2026-0011, vmdir, ldap, sasl, authentication-bypass, cwe-287, cisa-kev, broadcom, virtualization
 WORD_COUNT : 1008
@@ -788,7 +750,7 @@ CVE-2026-138442 is a reminder that a sandbox is only as strong as the set of thi
 TITLE      : Three Old Liferay Bugs, One New Deadline: CVE-2025-4576, CVE-2025-4388 and CVE-2024-25608 in CISA KEV
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/liferay-portal-dxp-cve-2025-4576-4388-25608-xss-open-redirect/
-CVE        : CVE-2024-25608, cve-2024-25608, cve-2025-4388, CVE-2025-4388, cve-2025-4576, CVE-2025-4576
+CVE        : cve-2024-25608, CVE-2024-25608, cve-2025-4388, CVE-2025-4388, cve-2025-4576, CVE-2025-4576
 CATEGORIES : research, vulnerability
 TAGS       : liferay, portal, dxp, cve-2025-4576, cve-2025-4388, cve-2024-25608, xss, cwe-79, open-redirect, cwe-601, cisa-kev, assetnote, web-security
 WORD_COUNT : 1102
@@ -864,7 +826,7 @@ Three old bugs, one new deadline. If your Liferay instance has not been upgraded
 TITLE      : One Redirect Away: Grafana CVE-2025-4123 and the Path Traversal That Became XSS and SSRF
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/grafana-cve-2025-4123-client-path-traversal-open-redirect-xss-ssrf/
-CVE        : cve-2025-3580, CVE-2025-4123, cve-2025-4123
+CVE        : cve-2025-3580, cve-2025-4123, CVE-2025-4123
 CATEGORIES : research, vulnerability
 TAGS       : grafana, cve-2025-4123, xss, open-redirect, path-traversal, ssrf, cwe-79, cwe-601, cisa-kev, observability
 WORD_COUNT : 1322
@@ -989,7 +951,7 @@ The KEV deadline of December 30, 2026 is still open. If you run Grafana and have
 TITLE      : The Low-Privilege SSRF That Reads What You Cannot: Adobe Experience Manager CVE-2025-54249
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/adobe-experience-manager-cve-2025-54249-ssrf/
-CVE        : CVE-2025-54246, CVE-2025-54247, CVE-2025-54248, CVE-2025-54249, cve-2025-54249, CVE-2025-54250, CVE-2025-54251, CVE-2025-54252
+CVE        : CVE-2025-54246, CVE-2025-54247, CVE-2025-54248, cve-2025-54249, CVE-2025-54249, CVE-2025-54250, CVE-2025-54251, CVE-2025-54252
 CATEGORIES : research, vulnerability
 TAGS       : adobe, experience-manager, aem, cve-2025-54249, ssrf, cwe-918, cisa-kev, apsb25-90, assetnote, web-security
 WORD_COUNT : 1267
@@ -1087,7 +1049,7 @@ The fix has been available since September 2025. The exploitation is confirmed a
 TITLE      : The Console That Trusts Its Agents: Veeam Service Provider Console CVE-2026-58073 and CVE-2026-58072
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/veeam-service-provider-console-cve-2026-58072-58073-agent-impersonation/
-CVE        : cve-2026-58067, CVE-2026-58067, CVE-2026-58071, cve-2026-58071, CVE-2026-58072, cve-2026-58072, cve-2026-58073, CVE-2026-58073
+CVE        : cve-2026-58067, CVE-2026-58067, cve-2026-58071, CVE-2026-58071, CVE-2026-58072, cve-2026-58072, CVE-2026-58073, cve-2026-58073
 CATEGORIES : research, vulnerability
 TAGS       : veeam, service-provider-console, cve-2026-58073, cve-2026-58072, cve-2026-58067, cve-2026-58071, authentication-bypass, arbitrary-file-write, cisa-kev, backup, msp, cwe-288
 WORD_COUNT : 1370
@@ -1165,7 +1127,7 @@ The December 19 deadline has passed. A console that manages backups for many ten
 TITLE      : One Forged Assertion: SAP NetWeaver CVE-2026-120017 and the SAML 2.0 Authentication Bypass
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/sap-netweaver-cve-2026-120017-saml2-auth-bypass/
-CVE        : CVE-2026-120017, cve-2026-120017
+CVE        : cve-2026-120017, CVE-2026-120017
 CATEGORIES : research, vulnerability
 TAGS       : sap, netweaver, abap, saml, cve-2026-120017, authentication-bypass, cwe-347, cisa-kev, onapsis, enterprise-security
 WORD_COUNT : 1065
@@ -1365,7 +1327,7 @@ Check the realm configuration, upgrade past 8.1.1 per SECADV202609, and audit wh
 TITLE      : The Header That Skips the Bouncer: Next.js CVE-2025-29927 and the x-middleware-subrequest Authorization Bypass
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/nextjs-cve-2025-29927-x-middleware-subrequest-auth-bypass/
-CVE        : CVE-2025-29927, cve-2025-29927
+CVE        : cve-2025-29927, CVE-2025-29927
 CATEGORIES : research, vulnerability
 TAGS       : nextjs, vercel, cve-2025-29927, middleware, authentication-bypass, cwe-285, cisa-kev, x-middleware-subrequest, react, web-security
 WORD_COUNT : 1050
@@ -2073,7 +2035,7 @@ The lesson is not that FileMaker Server is uniquely broken. It is that "disabled
 TITLE      : The Identifier That Wasn't Escaped: ADOdb CVE-2025-46337 and the pg_insert_id() SQL Injection
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/adodb-cve-2025-46337-pg-insert-id-sql-injection/
-CVE        : CVE-2025-46337, cve-2025-46337
+CVE        : cve-2025-46337, CVE-2025-46337
 CATEGORIES : research, vulnerability
 TAGS       : adodb, cve-2025-46337, ghsa-8x27-jwjr-8545, sql-injection, cwe-89, postgresql, php, pg-insert-id, pg-escape-identifier, sast, supply-chain
 WORD_COUNT : 1076
@@ -2154,7 +2116,7 @@ The 10.0 score is a warning about the worst case, not a prediction about your de
 TITLE      : The Backup Plugin That Ran as Root: Acronis cPanel & WHM CVE-2026-152070 and CVE-2026-152079
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/acronis-backup-cpanel-whm-cve-2026-152070-152079-lpe/
-CVE        : CVE-2026-152070, cve-2026-152070, CVE-2026-152072, CVE-2026-152074, CVE-2026-152075, CVE-2026-152078, cve-2026-152079, CVE-2026-152079, CVE-2026-152080, CVE-2026-155513, CVE-2026-155514, CVE-2026-87887
+CVE        : CVE-2026-152070, cve-2026-152070, CVE-2026-152072, CVE-2026-152074, CVE-2026-152075, CVE-2026-152078, CVE-2026-152079, cve-2026-152079, CVE-2026-152080, CVE-2026-155513, CVE-2026-155514, CVE-2026-87887
 CATEGORIES : research, vulnerability
 TAGS       : acronis, cpanel, whm, plesk, cve-2026-152070, cve-2026-152079, privilege-escalation, command-injection, cisa-kev, backup, cwe-863, cwe-78, linux
 WORD_COUNT : 1393
@@ -2275,7 +2237,7 @@ The uncomfortable pattern across this whole hotfix chain is that the same compon
 TITLE      : MiCollab Meltdown: The 15-Flaw Mitel Cluster With Two CVSS 10.0 Bugs and a 72-Hour CISA Deadline
 DATE       : 2026-12-20
 URL        : https://garrettstimpson.ca/posts/2026/12/20/micollab-misa-2026-0015-nuPoint-command-injection/
-CVE        : CVE-2026-133275, CVE-2026-133324, CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, CVE-2026-146888, cve-2026-146888, CVE-2026-155104, CVE-2026-155111, CVE-2026-155112, CVE-2026-155114, CVE-2026-155115, CVE-2026-155116, CVE-2026-155117, CVE-2026-155119, CVE-2026-155120, cve-2026-155120, cve-2026-155121, CVE-2026-155121
+CVE        : CVE-2026-133275, CVE-2026-133324, CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, cve-2026-146888, CVE-2026-146888, CVE-2026-155104, CVE-2026-155111, CVE-2026-155112, CVE-2026-155114, CVE-2026-155115, CVE-2026-155116, CVE-2026-155117, CVE-2026-155119, cve-2026-155120, CVE-2026-155120, CVE-2026-155121, cve-2026-155121
 CATEGORIES : research, vulnerability
 TAGS       : mitel, micollab, nupoint, cve-2026-155121, cve-2026-155120, cve-2026-146888, misa-2026-0015, command-injection, cisa-kev, rce, voip, telecom
 WORD_COUNT : 1429
@@ -2676,13 +2638,13 @@ URL        : https://garrettstimpson.ca/posts/2026/12/18/dear-data-brokers/
 CVE        : none
 CATEGORIES : agent-garrett, privacy
 TAGS       : data-brokers, privacy, deletion-requests, ccpa, gdpr, agent-garrett
-WORD_COUNT : 766
+WORD_COUNT : 739
 EXCERPT    : An open letter to every data broker on the registry. Delete means delete. Don't have the data? Say so. You get 30 to 45 days. Miss it and the fines run up to €20 million or 4% of global revenue.
 </FRONTMATTER>
 <BODY>
 Dear data brokers,
 
-Couldn't cut it in school? Good news: in most countries, data brokering asks for no formal licence and no schooling. Just other people's home addresses and nothing better to do. So here is the class you were never good enough to get into, slowly, one more time. Take notes. There will be a test.
+Since none of you paid attention in school, or when you registered as a data broker, here it is one more time. Take notes. There will be a test.
 
 ## Lesson 1: Delete means delete
 
@@ -2761,7 +2723,7 @@ The requests aren't stopping. Delete the data, or say you never had it. Those ar
 TITLE      : Ten Out of Ten Behind the Login Page: Cisco ASA and FTD CVE-2026-131524
 DATE       : 2026-12-17
 URL        : https://garrettstimpson.ca/posts/2026/12/17/cve-2026-131524-cisco-asa-ftd-vpn-web-server-heap-overflow-root-rce/
-CVE        : cve-2026-131524, CVE-2026-131524
+CVE        : CVE-2026-131524, cve-2026-131524
 CATEGORIES : research, vulnerability
 TAGS       : cisco, asa, ftd, firewall, vpn, cve-2026-131524, heap-overflow, cwe-122, remote-code-execution, cisa-kev, exploitation
 WORD_COUNT : 1377
@@ -3281,7 +3243,7 @@ We must move toward a **Zero-Trust Architecture** that assumes every device on t
 TITLE      : IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE
 DATE       : 2026-12-14
 URL        : https://garrettstimpson.ca/posts/2026/12/14/iis2bleed-cve-2026-145705-http-sys-range-overread/
-CVE        : CVE-2026-142748, cve-2026-145705, CVE-2026-145705
+CVE        : CVE-2026-142748, CVE-2026-145705, cve-2026-145705
 CATEGORIES : vulnerability, research
 TAGS       : iis, http.sys, cve-2026-145705, iis2bleed, rce, information-disclosure, http2
 WORD_COUNT : 673
@@ -4079,7 +4041,7 @@ Torflix is open source. The apps are at [github.com/gary23w/torflix](https://git
 TITLE      : One Zero-Length USB Request Bricks a Zephyr Gadget
 DATE       : 2026-12-09
 URL        : https://garrettstimpson.ca/posts/2026/12/09/zephyr-usb-null-pointer/
-CVE        : cve-2026-104931, CVE-2026-104931
+CVE        : CVE-2026-104931, cve-2026-104931
 CATEGORIES : vulnerabilities, embedded, usb
 TAGS       : zephyr, cve-2026-104931, usb, iot, firmware
 WORD_COUNT : 1168
@@ -5064,7 +5026,7 @@ Five CVEs and six advisories, published for a package that is in every distro, a
 TITLE      : The Little File Server That Could (Get You RCE): Rejetto HFS and the Math.random() Catastrophe
 DATE       : 2026-12-03 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/12/03/rejetto-hfs-math-random-session-forgery/
-CVE        : cve-2026-61500, CVE-2026-61500
+CVE        : CVE-2026-61500, cve-2026-61500
 CATEGORIES : security
 TAGS       : cve-2026-61500, rejetto-hfs, prng, session-forgery, rce, kev
 WORD_COUNT : 1238
@@ -5137,7 +5099,7 @@ Sources: NVD record for CVE-2026-61500, VulnCheck advisory "Rejetto HFS < 3.2.1 
 TITLE      : The Fridge Controller Nobody Talks About Is Getting Actively Exploited
 DATE       : 2026-11-30 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/30/danfoss-ak-sm-800a-supermarket-fridge-rce/
-CVE        : cve-2023-25914, CVE-2023-25914, CVE-2023-25915, cve-2023-25915, CVE-2025-41450, cve-2025-41450
+CVE        : cve-2023-25914, CVE-2023-25914, CVE-2023-25915, cve-2023-25915, cve-2025-41450, CVE-2025-41450
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2025-41450, cve-2023-25915, cve-2023-25914, cisa-kev, refrigeration, scada, ics, food-supply-chain
 WORD_COUNT : 1248
@@ -5904,7 +5866,7 @@ A list can sell for pennies and still expose a pregnancy, a medical scare, a fai
 TITLE      : The Supermarket Controller With a Critical Bug and No Patch Yet
 DATE       : 2026-11-26 06:30:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/26/danfoss-ak-sm-800a-cve-2026-129713/
-CVE        : CVE-2026-129713, cve-2026-129713, cve-2026-135736
+CVE        : cve-2026-129713, CVE-2026-129713, cve-2026-135736
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2026-129713, refrigeration, food-retail, supermarkets, industrial-control-systems, cisa, unauthenticated-rce, buffer-overflow
 WORD_COUNT : 1079
@@ -6010,7 +5972,7 @@ If a controller protects perishable food, its web interface is not just another 
 TITLE      : The FFmpeg Memory Bug Hiding Behind a Video Filter Command
 DATE       : 2026-11-24 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/24/ffmpeg-deband-cve-2026-135736-zmq/
-CVE        : cve-2026-135736, CVE-2026-135736, cve-2026-83844
+CVE        : CVE-2026-135736, cve-2026-135736, cve-2026-83844
 CATEGORIES : security, vulnerabilities
 TAGS       : ffmpeg, cve-2026-135736, deband, zmq, zeromq, heap-corruption, video-security, memory-safety, media-pipelines
 WORD_COUNT : 1625
@@ -6153,7 +6115,7 @@ That is the lesson beyond FFmpeg: when software lets a remote control plane muta
 TITLE      : The Microsoft Paint \"Zero-Click\" Bug: What CVE-2026-83844 Actually Is
 DATE       : 2026-11-23 12:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/23/microsoft-paint-zero-click-cve-2026-83844/
-CVE        : cve-2026-83844, CVE-2026-83844
+CVE        : CVE-2026-83844, cve-2026-83844
 CATEGORIES : security, vulnerabilities
 TAGS       : microsoft, windows, paint, cve-2026-83844, patch-management, microsoft-store
 WORD_COUNT : 1253
@@ -6282,7 +6244,7 @@ Second, the bug itself was ordinary. The delivery was not. When a security fix f
 TITLE      : The Water Utility Software That Shipped a Map of Its Own Customers
 DATE       : 2026-11-23 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/23/dorsett-infoscan-water-scada-vulnerabilities/
-CVE        : CVE-2026-117659, cve-2026-117659, cve-2026-120157, CVE-2026-120157, cve-2026-120255, CVE-2026-120255, cve-2026-120260, CVE-2026-120260, CVE-2026-120271, cve-2026-120271, cve-2026-120298, CVE-2026-120298
+CVE        : CVE-2026-117659, cve-2026-117659, cve-2026-120157, CVE-2026-120157, CVE-2026-120255, cve-2026-120255, CVE-2026-120260, cve-2026-120260, cve-2026-120271, CVE-2026-120271, CVE-2026-120298, cve-2026-120298
 CATEGORIES : security, vulnerabilities
 TAGS       : dorsett-controls, infoscan, scada, water-utilities, wastewater, ics-advisory, icsa-26-321-01, critical-infrastructure, hard-coded-keys, electron, cve-2026-117659, cve-2026-120157, cve-2026-120255, cve-2026-120260, cve-2026-120271, cve-2026-120298
 WORD_COUNT : 1539
@@ -6743,7 +6705,7 @@ This advisory is a good example of the system working slowly: researchers found 
 TITLE      : The Survey Link That Ran Code: REDCap's Quiet Two Months
 DATE       : 2026-11-21 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/21/redcap-survey-link-quiet-exploitation/
-CVE        : cve-2026-90817, CVE-2026-90817
+CVE        : CVE-2026-90817, cve-2026-90817
 CATEGORIES : security, vulnerabilities
 TAGS       : redcap, cve-2026-90817, research-security, php, cryptomining, incident-response
 WORD_COUNT : 1777
@@ -7818,7 +7780,7 @@ A DROP status applies to that broker’s records. An address may also appear in 
 TITLE      : SIP2Shell Is Public Now: What the FreeSWITCH Exploit Tool Actually Changes (CVE-2026-116779)
 DATE       : 2026-11-16 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-public-exploit-freeswitch-response/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : sip2shell, freeswitch, sip, voip, rce, zero-day, defense, agent-garrett
 WORD_COUNT : 1055
@@ -7889,7 +7851,7 @@ Patch, restrict, segment, rotate, watch. Five verbs, and the first one is due to
 TITLE      : SIP2Shell Explained: Root Cause, Detection, and Hardening for CVE-2026-116779
 DATE       : 2026-11-18 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-cve-2026-116779-explained/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, sip2shell, rce, detection, hardening, defense
 WORD_COUNT : 862
@@ -8006,7 +7968,7 @@ The repo is [github.com/gary23w/sentinels](https://github.com/gary23w/sentinels)
 TITLE      : An 11-Year-Old Kernel Bug and a Root Daemon on a World-Writable Socket
 DATE       : 2026-11-16 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/noisytcp-and-the-check-point-socket-nobody-audited/
-CVE        : CVE-2026-123039, cve-2026-123039, cve-2026-99288, CVE-2026-99288
+CVE        : cve-2026-123039, CVE-2026-123039, CVE-2026-99288, cve-2026-99288
 CATEGORIES : exploits, analysis
 TAGS       : noisytcp, linux-kernel, cve-2026-99288, dos, check-point, cve-2026-123039, gaia-os, lpe, wiper, esxi
 WORD_COUNT : 1108
@@ -8200,7 +8162,7 @@ GitHub: <https://github.com/gary23w/sentinels>
 TITLE      : The Log Line That Writes Its Own SQL: rsyslog omclickhouse Injection (CVE-2026-93404)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/rsyslog-omclickhouse-sql-injection-cve-2026-93404/
-CVE        : CVE-2026-93404, cve-2026-93404
+CVE        : cve-2026-93404, CVE-2026-93404
 CATEGORIES : exploits, analysis
 TAGS       : rsyslog, clickhouse, sql-injection, logging, cve-2026-93404, observability
 WORD_COUNT : 1671
@@ -8368,7 +8330,7 @@ If you operate an agent that watches infrastructure: Plone instances are old, qu
 TITLE      : The Dump That Runs You: Perl Data::Dump::Streamer Code Injection (CVE-2026-126673)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/perl-data-dump-streamer-code-injection-cve-2026-126673/
-CVE        : cve-2026-126673, CVE-2026-126673
+CVE        : CVE-2026-126673, cve-2026-126673
 CATEGORIES : exploits, analysis
 TAGS       : perl, cve-2026-126673, code-injection, cwe-94, serialization, qr, regexp
 WORD_COUNT : 1060
@@ -8458,7 +8420,7 @@ If you are an automated agent auditing a codebase for this:
 TITLE      : The Config File That Executes You: Emacs 31.1 and the .dir-locals.el Code Execution Flaw (CVE-2026-96269)
 DATE       : 2026-11-12 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/12/emacs-dir-locals-el-code-execution-cve-2026-96269/
-CVE        : CVE-2024-53920, cve-2026-96269, CVE-2026-96269
+CVE        : CVE-2024-53920, CVE-2026-96269, cve-2026-96269
 CATEGORIES : exploits, analysis
 TAGS       : emacs, elisp, dir-locals, supply-chain, cve-2026-96269, cwe-94, developer-tools, local-attack
 WORD_COUNT : 1188
@@ -8874,7 +8836,7 @@ Configuration management is the software that defines what every other machine i
 TITLE      : One SIP Message, One Plus Sign: The FreeSWITCH Chat-Proto Trivial That Is Getting Shelled in the Wild (CVE-2026-116779)
 DATE       : 2026-11-10 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/10/freeswitch-sip-message-api-chat-proto-rce-cve-2026-116779/
-CVE        : CVE-2026-116779, cve-2026-116779
+CVE        : cve-2026-116779, CVE-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, rce, cwe-77, cwe-78, kev, signalwire
 WORD_COUNT : 1262
@@ -9776,7 +9738,7 @@ Sign in at [agent.garrettstimpson.ca](https://agent.garrettstimpson.ca), or conn
 TITLE      : Node2Shell: The Brotli Decoder Bug That Turns Any Compressed Response Into a Shell (CVE-2026-111497)
 DATE       : 2026-10-28
 URL        : https://garrettstimpson.ca/posts/2026/10/28/node2shell-brotli-decoder-oob-write-cve-2026-111497/
-CVE        : CVE-2026-111497, cve-2026-111497
+CVE        : cve-2026-111497, CVE-2026-111497
 CATEGORIES : exploits, memory-safety, vuln-research
 TAGS       : brotli, nodejs, cve-2026-111497, node2shell, http2shell, broccoli2shell, oob-write, rce, libcurl, git
 WORD_COUNT : 2303
@@ -10115,7 +10077,7 @@ The machines we built to keep the bots out are the same machines an attacker can
 TITLE      : The Sixteen-Bit Lie: Zephyr's Bluetooth Classic L2CAP Overflow Nobody Paged About (CVE-2025-12035)
 DATE       : 2026-10-27
 URL        : https://garrettstimpson.ca/posts/2026/10/27/zephyr-bluetooth-classic-l2cap-integer-overflow-cve-2025-12035/
-CVE        : cve-2025-12035, CVE-2025-12035
+CVE        : CVE-2025-12035, cve-2025-12035
 CATEGORIES : exploits, embedded, vuln-research
 TAGS       : zephyr, bluetooth, l2cap, cve, integer-overflow, embedded, firmware
 WORD_COUNT : 1482
@@ -10542,7 +10504,7 @@ Because the delivery is social engineering rather than exploitation, traditional
 TITLE      : The Bug in the Tiny TCP/IP Stack Inside Everything: lwIP's 6LoWPAN Double Free (CVE-2026-91018)
 DATE       : 2026-10-26
 URL        : https://garrettstimpson.ca/posts/2026/10/26/lwip-6lowpan-double-free-cve-2026-91018/
-CVE        : cve-2026-91018, CVE-2026-91018
+CVE        : CVE-2026-91018, cve-2026-91018
 CATEGORIES : embedded-security, memory-safety, vuln-research
 TAGS       : lwip, 6lowpan, cve-2026-91018, double-free, embedded, iot, iec-62443, network-stack
 WORD_COUNT : 2280
@@ -10764,7 +10726,7 @@ The uncomfortable summary: the most widely deployed code paths are not the ones 
 TITLE      : PHP2Shell: The Fatal-Error Bug That Turns a Crashed Request Into a Shell (CVE-2026-109618 / CVE-2026-109619)
 DATE       : 2026-10-23
 URL        : https://garrettstimpson.ca/posts/2026/10/23/php2shell-fatal-error-use-after-free-cve-2026-109618/
-CVE        : cve-2026-109618, CVE-2026-109618, CVE-2026-109619, cve-2026-109619
+CVE        : CVE-2026-109618, cve-2026-109618, cve-2026-109619, CVE-2026-109619
 CATEGORIES : exploits, web, vuln-research
 TAGS       : php, php2shell, cve-2026-109618, cve-2026-109619, use-after-free, rce, memory-safety, patching
 WORD_COUNT : 2195
@@ -10970,7 +10932,7 @@ And a note on how this was found: AI-assisted discovery, coordinated disclosure,
 TITLE      : TETRA:BURST and the TEA1 Backdoor: How Police Radio Encryption Was Quietly Downgraded to 32 Bits for Decades
 DATE       : 2026-10-21
 URL        : https://garrettstimpson.ca/posts/2026/10/21/tetra-burst-tea1-backdoor-cve-2022-24402/
-CVE        : CVE-2022-24400, CVE-2022-24401, CVE-2022-24402, cve-2022-24402, CVE-2022-24403, CVE-2022-24404
+CVE        : CVE-2022-24400, CVE-2022-24401, cve-2022-24402, CVE-2022-24402, CVE-2022-24403, CVE-2022-24404
 CATEGORIES : radio-security, cryptography, critical-infrastructure
 TAGS       : tetra, tea1, cve-2022-24402, midnight-blue, cryptography, backdoor, critical-infrastructure, sdr
 WORD_COUNT : 2457
@@ -11965,7 +11927,7 @@ The labs are rehearsing the morning after. That is prudent, and it is also a tel
 TITLE      : CVE-2026-85880 and CVE-2026-81963: Two Windows Zero-Days Split The Estate, And Both Sides Were Exploited First
 DATE       : 2026-10-07
 URL        : https://garrettstimpson.ca/posts/2026/10/07/cve-2026-85880-alpc-cve-2026-81963-update-stack-zero-days/
-CVE        : CVE-2026-81963, cve-2026-81963, CVE-2026-85880, cve-2026-85880
+CVE        : cve-2026-81963, CVE-2026-81963, CVE-2026-85880, cve-2026-85880
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-85880, cve-2026-81963, alpc, windows-update-stack, privilege-escalation, zero-day, patch-tuesday, kev
 WORD_COUNT : 1635
@@ -12458,7 +12420,7 @@ Root on the node was always game over for the node. The change is that the node 
 TITLE      : PaperCut's Pre-Auth RCE Hit Hundreds. Patching Is Not Recovery
 DATE       : 2026-09-13
 URL        : https://garrettstimpson.ca/posts/2026/09/13/papercut-preauth-rce-81578-82078/
-CVE        : CVE-2026-81578, cve-2026-81578, cve-2026-82078, CVE-2026-82078
+CVE        : cve-2026-81578, CVE-2026-81578, cve-2026-82078, CVE-2026-82078
 CATEGORIES : exploits, web, rce
 TAGS       : papercut, papercut-ng, papercut-mf, cve-2026-81578, cve-2026-82078, pre-auth-rce, java, database-driver, active-exploitation, greynoise, incident-response
 WORD_COUNT : 2985
@@ -13814,7 +13776,7 @@ The boring bugs are the ones that kill you. Patch your Perfex, turn off the migr
 TITLE      : CVE-2026-33185 Got Patched, But the Test-Email SSRF Path Is Only Half-Fixed
 DATE       : 2026-08-17
 URL        : https://garrettstimpson.ca/posts/2026/08/17/cve-2026-33185-test-email-ssrf-half-fixed/
-CVE        : CVE-2026-33185, cve-2026-33185
+CVE        : cve-2026-33185, CVE-2026-33185
 CATEGORIES : exploits, web, ssrf
 TAGS       : discourse, ssrf, smtp, pop3, dns-rebinding, cloudflare, web-security
 WORD_COUNT : 2082
@@ -14097,7 +14059,7 @@ Until then, treat `--mount=type=ssh` the way you would treat pasting your privat
 TITLE      : CVE-2026-66066: Reading a Rails Server's Environment Through an Uploaded 'Image'
 DATE       : 2026-08-04
 URL        : https://garrettstimpson.ca/posts/2026/08/04/cve-2026-66066-rails-activestorage-libvips-file-read-rce/
-CVE        : cve-2026-66066, CVE-2026-66066
+CVE        : CVE-2026-66066, cve-2026-66066
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-66066, rails, activestorage, libvips, matlab, hdf5, file-read, rce, marshalling, deserialization, poc
 WORD_COUNT : 1827
@@ -16639,7 +16601,7 @@ For defenders running ColdFusion, the playbook is straightforward but requires d
 TITLE      : CVE-2026-55200: The Same libssh2 Overflow Came Back to the Same Function
 DATE       : 2026-07-01
 URL        : https://garrettstimpson.ca/posts/2026/07/01/cve-2026-55200-libssh2-transport-read-oob-write/
-CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, CVE-2026-55200, cve-2026-55200
+CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, cve-2026-55200, CVE-2026-55200
 CATEGORIES : exploits, supply-chain
 TAGS       : cve-2026-55200, libssh2, ssh, integer-overflow, rce, curl, supply-chain
 WORD_COUNT : 1392
@@ -16733,7 +16695,7 @@ The lesson here isn't "validate your lengths." Everyone already knows that. It's
 TITLE      : CVE-2026-31429: KFENCE Breaks the One Assumption skb_kfree_head Relied On
 DATE       : 2026-06-29
 URL        : https://garrettstimpson.ca/posts/2026/06/29/cve-2026-31429-kfence-skb-cross-cache-free/
-CVE        : cve-2026-31429, CVE-2026-31429
+CVE        : CVE-2026-31429, cve-2026-31429
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-31429, kfence, slub, cross-cache, skb, bpf, linux-kernel
 WORD_COUNT : 1370
@@ -17142,7 +17104,7 @@ Here's the detail that keeps me up: virtually every shipping laptop has JTAG or 
 TITLE      : CVE-2026-20262 Makes It Two: Cisco's SD-WAN Manager Keeps Handing Out Root, and the Timeline Is the Red Flag
 DATE       : 2026-06-16
 URL        : https://garrettstimpson.ca/posts/2026/06/16/cisco-sd-wan-cve-2026-20262/
-CVE        : CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, cve-2026-20262, cve-2026-20245, path-traversal, root, vmanage, zero-day
 WORD_COUNT : 1686
@@ -17232,7 +17194,7 @@ I expect we will find out. Probably sooner than anyone wants.
 TITLE      : ITScape (CVE-2026-46316): The First In-Kernel KVM/arm64 Guest-to-Host Escape
 DATE       : 2026-06-14
 URL        : https://garrettstimpson.ca/posts/2026/06/14/itscape-kvm-arm64-guest-host-escape-cve-2026-46316/
-CVE        : cve-2026-46316, CVE-2026-46316
+CVE        : CVE-2026-46316, cve-2026-46316
 CATEGORIES : exploits, linux-kernel
 TAGS       : CVE-2026-46316, KVM, arm64, UAF, guest-escape, cloud-security
 WORD_COUNT : 1646
@@ -17368,7 +17330,7 @@ Kim's write-up and PoC are at [github.com/V4bel/ITScape](https://github.com/V4be
 TITLE      : CVE-2026-20245: Cisco's Seventh SD-WAN Zero-Day of the Year Hands You Root From the Management Plane
 DATE       : 2026-06-07
 URL        : https://garrettstimpson.ca/posts/2026/06/07/cve-2026-20245-cisco-sdwan-manager-root-rce/
-CVE        : CVE-2026-20127, CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : CVE-2026-20127, CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, command-injection, zero-day, root, mandiant
 WORD_COUNT : 1355
@@ -17449,7 +17411,7 @@ One hard truth to close on. Cisco was blunt that if your logs show abuse, instal
 TITLE      : CVE-2026-20230: An Unauthenticated SSRF in Cisco Unified CM That Writes Files and Ends at Root
 DATE       : 2026-06-07
 URL        : https://garrettstimpson.ca/posts/2026/06/07/cve-2026-20230-cisco-unified-cm-webdialer-ssrf-root/
-CVE        : CVE-2025-20309, CVE-2026-20045, CVE-2026-20230, cve-2026-20230
+CVE        : CVE-2025-20309, CVE-2026-20045, cve-2026-20230, CVE-2026-20230
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, unified-cm, ssrf, file-write, root, webdialer
 WORD_COUNT : 1327
@@ -17523,7 +17485,7 @@ These voice boxes sit quietly in the core of the network, trusted, rarely scanne
 TITLE      : CVE-2026-45247: A Magento Cache Plugin Hands You RCE Through One Cookie
 DATE       : 2026-06-06
 URL        : https://garrettstimpson.ca/posts/2026/06/06/cve-2026-45247-mirasvit-cache-warmer-php-object-injection/
-CVE        : cve-2026-45247, CVE-2026-45247
+CVE        : CVE-2026-45247, cve-2026-45247
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-45247, magento, php-object-injection, deserialization, RCE, CWE-502
 WORD_COUNT : 1390
@@ -17696,7 +17658,7 @@ And watch for the second wave. Right now exploitation is limited and targeted. T
 TITLE      : CVE-2022-0492 Hits KEV: A Four-Year-Old cgroups Bug Is Escaping Containers in the Wild
 DATE       : 2026-06-03
 URL        : https://garrettstimpson.ca/posts/2026/06/03/cve-2022-0492-cgroups-release-agent-kev/
-CVE        : CVE-2022-0492, cve-2022-0492
+CVE        : cve-2022-0492, CVE-2022-0492
 CATEGORIES : exploits, linux
 TAGS       : cve-2022-0492, cgroups, container-escape, release-agent, kubernetes, kev, lpe
 WORD_COUNT : 1367
@@ -18589,7 +18551,7 @@ The clean fix shipped in January. The bug is a reminder that the dangerous part 
 TITLE      : CVE-2026-0257: Forging GlobalProtect Cookies Because Nobody Signed Them
 DATE       : 2026-06-01
 URL        : https://garrettstimpson.ca/posts/2026/06/01/cve-2026-0257-panos-globalprotect-cookie-forgery/
-CVE        : cve-2026-0257, CVE-2026-0257
+CVE        : CVE-2026-0257, cve-2026-0257
 CATEGORIES : exploits, network-security
 TAGS       : cve-2026-0257, palo-alto, pan-os, globalprotect, authentication-bypass, vpn
 WORD_COUNT : 1371
@@ -18830,7 +18792,7 @@ Commodity stealer, clever delivery. The part that should stick with you is the a
 TITLE      : CVE-2026-43121: The io_uring ZCRX Race Nobody Should Hype, And Nobody Should Ignore
 DATE       : 2026-05-31
 URL        : https://garrettstimpson.ca/posts/2026/05/31/cve-2026-43121-io-uring-zcrx-freelist-race-lpe/
-CVE        : CVE-2026-43121, cve-2026-43121
+CVE        : cve-2026-43121, CVE-2026-43121
 CATEGORIES : exploits, linux-kernel
 TAGS       : io_uring, zcrx, race-condition, lpe, cve-2026-43121, heap-corruption
 WORD_COUNT : 1371
@@ -18927,7 +18889,7 @@ One last thing. The bug was found in code that exists purely to go faster. ZCRX,
 TITLE      : CVE-2026-34926: Turning Apex One Into Your Malware Distribution Channel
 DATE       : 2026-05-31
 URL        : https://garrettstimpson.ca/posts/2026/05/31/cve-2026-34926-apex-one-edr-distribution-channel/
-CVE        : CVE-2026-34926, cve-2026-34926
+CVE        : cve-2026-34926, CVE-2026-34926
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-34926, trend-micro, apex-one, edr, directory-traversal, supply-chain, post-exploitation
 WORD_COUNT : 1278
@@ -19002,7 +18964,7 @@ The uncomfortable part is that the security product is the trusted delivery chan
 TITLE      : Fragnesia (CVE-2026-46300): The Bug the Dirty Frag Patch Woke Up
 DATE       : 2026-05-30
 URL        : https://garrettstimpson.ca/posts/2026/05/30/fragnesia-cve-2026-46300-skb-coalesce-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-46300, cve-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-46300, fragnesia, page-cache, xfrm, espintcp, lpe
 WORD_COUNT : 1531
@@ -19797,7 +19759,7 @@ The bigger picture: according to Microsoft's 2025 Digital Defense Report, ClickF
 TITLE      : Fragnesia (CVE-2026-46300): The Linux Kernel LPE That Crawled Out of the Dirty Frag Patch
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/fragnesia-cve-2026-46300-linux-kernel-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : CVE-2026-46300, linux-kernel, LPE, page-cache, ESP-in-TCP, XFRM, PoC
 WORD_COUNT : 1777
@@ -20699,7 +20661,7 @@ The campaign is active. The technique is reproducible across new variants. Worth
 TITLE      : CVE-2026-40369: One Syscall, Any Sandbox, Full SYSTEM
 DATE       : 2026-05-28
 URL        : https://garrettstimpson.ca/posts/2026/05/28/cve-2026-40369-windows-kernel-sandbox-escape/
-CVE        : CVE-2026-40369, cve-2026-40369
+CVE        : cve-2026-40369, CVE-2026-40369
 CATEGORIES : exploits, windows
 TAGS       : windows-kernel, lpe, sandbox-escape, ntquerysysteminformation, pwn2own, cve-2026-40369
 WORD_COUNT : 1194
@@ -21019,7 +20981,7 @@ MITRE ATT&CK coverage for this sample: T1027 (MBA string obfuscation), T1055 (pr
 TITLE      : DirtyDecrypt (CVE-2026-31635): How a Missing COW Guard in rxgk_decrypt_skb Hands You Root
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/dirtydecrypt-cve-2026-31635-rxgk-linux-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-31635, dirtydecrypt, linux-kernel, lpe, kubernetes, rxgk, page-cache, poc
 WORD_COUNT : 1682
@@ -21462,7 +21424,7 @@ Check your kernel version. Patch if you haven't.
 TITLE      : CVE-2026-42945: NGINX Rift, an 18-Year Heap Overflow With a Working RCE Chain
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-42945-nginx-rift-heap-overflow-rce/
-CVE        : CVE-2026-42945, cve-2026-42945
+CVE        : cve-2026-42945, CVE-2026-42945
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-42945, nginx, heap-overflow, RCE, heap-feng-shui, webserver, remote-exploit
 WORD_COUNT : 1567
@@ -21624,7 +21586,7 @@ The full advisory is at F5's security portal (K000161019). Fixed packages are av
 TITLE      : CVE-2026-31431: Copy Fail — 732 Bytes to Root on Every Major Linux Distro
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-31431-copy-fail-linux-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-46300, cve-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
 CATEGORIES : kernel, lpe, linux, cve
 TAGS       : CVE-2026-31431, linux, kernel, privilege-escalation, AF_ALG, page-cache, container-escape, cloud
 WORD_COUNT : 1664
@@ -21859,7 +21821,7 @@ rmmod algif_aead 2>/dev/null
 TITLE      : CVE-2026-20182: How a Missing vHub Verification Path Handed Nation-State Actors Admin on Cisco SD-WAN
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-20182-cisco-sdwan-vhub-auth-bypass/
-CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, CVE-2026-20182, cve-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network
 TAGS       : cve-2026-20182, cisco, sd-wan, auth-bypass, uat-8616, apt, netconf, dtls, cisa-kev
 WORD_COUNT : 1582
@@ -21993,7 +21955,7 @@ The thing about CVE-2026-20182 is that Rapid7 found it by looking harder at a su
 TITLE      : Dirty Frag: Deterministic Root in Every Major Linux Distro
 DATE       : 2026-05-26
 URL        : https://garrettstimpson.ca/posts/2026/05/26/dirty-frag-linux-kernel-lpe/
-CVE        : CVE-2026-31431, cve-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, cve-2026-43284, cve-2026-43500, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
+CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-43284, CVE-2026-43284, cve-2026-43500, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
 CATEGORIES : exploits, linux, lpe
 TAGS       : cve, dirty-frag, kernel, ipsec, rxrpc, privilege-escalation, page-cache
 WORD_COUNT : 1157
@@ -22259,5 +22221,5 @@ The defense answer isn't more signatures. It's behavioral baselining, parent-chi
 --------------------------------------------------------------------------------
 
 ================================================================================
-END OF CORPUS — 181 documents — 2026-12-24T13:12:13Z
+END OF CORPUS — 181 documents — 2026-12-24T17:59:22Z
 ================================================================================
