@@ -1,12 +1,12 @@
 ================================================================================
 GARRETTSTIMPSON.CA — SECURITY RESEARCH CORPUS
 ================================================================================
-GENERATED    : 2026-12-24T18:19:13Z
+GENERATED    : 2026-12-24T19:21:07Z
 AUTHOR       : Garrett Stimpson
 PROFILE      : Garrett Stimpson has relentlessly advanced within cybersecurity for 10+ years across offensive security, defensive operations, and security engineering.
 SITE         : https://garrettstimpson.ca
 REPOSITORY   : https://github.com/gary23w/garrettstimpson.ca
-TOTAL POSTS  : 183
+TOTAL POSTS  : 184
 DOMAIN       : offensive-security, vulnerability-research,
                exploit-development, kernel-exploitation,
                red-team, CVE-analysis, PoC-breakdown
@@ -163,7 +163,7 @@ If you want to know what goes into each letter, read [how Agent Garrett guards y
 TITLE      : The Patch You Skipped in 2022: Seven Old CVEs Land in CISA KEV at Once
 DATE       : 2026-12-24
 URL        : https://garrettstimpson.ca/posts/2026/12/24/kev-backfill-seven-old-cves-2022-2024/
-CVE        : CVE-2022-0342, cve-2022-0342, CVE-2022-26771, cve-2022-26771, CVE-2022-32793, cve-2022-32793, CVE-2023-45648, cve-2023-45648, cve-2024-3157, CVE-2024-3157, cve-2024-37152, CVE-2024-37152, CVE-2024-38474, cve-2024-38474
+CVE        : cve-2022-0342, CVE-2022-0342, CVE-2022-26771, cve-2022-26771, CVE-2022-32793, cve-2022-32793, CVE-2023-45648, cve-2023-45648, CVE-2024-3157, cve-2024-3157, CVE-2024-37152, cve-2024-37152, cve-2024-38474, CVE-2024-38474
 CATEGORIES : research, vulnerability
 TAGS       : cisa-kev, cve-2022-32793, cve-2022-26771, cve-2024-3157, cve-2024-38474, cve-2024-37152, cve-2023-45648, cve-2022-0342, apple, chromium, apache-http-server, apache-tomcat, argocd, zyxel, mod-rewrite, request-smuggling, web-security
 WORD_COUNT : 2024
@@ -258,10 +258,948 @@ Seven CVEs, all published between 2022 and 2024, all now known to be exploited. 
 
 <DOCUMENT id="003" type="security-research-post">
 <FRONTMATTER>
+TITLE      : Running an AI agent non-stop for under $5 a month: the design, the numbers, the code
+DATE       : 2026-12-24 14:10:00 -0500
+URL        : https://garrettstimpson.ca/posts/2026/12/24/central-intake-non-stop-ai-agent-under-5-dollars-a-month/
+CVE        : none
+CATEGORIES : research, ai
+TAGS       : agent-garrett, i-love-gary, garys-4tope, prompt-caching, agent-loops, inference-cost
+WORD_COUNT : 8776
+EXCERPT    : Most of what an always-on agent pays for is text the model just read and checks that found nothing. Here is a design that stops paying for both, what it measured, and about 400 lines of code.
+</FRONTMATTER>
+<BODY>
+## Abstract
+
+An agent that runs all day spends most of its money on two things: text the model read a moment ago, and checks that find nothing. [Killing the n²](/posts/2026/12/23/killing-the-n2-polynomial-behind-always-on-ai-agent/) worked out the math of avoiding both and left the measurements for later. These are the measurements, with the design and code to try it yourself. "Central intake" is just the name for the one place all the model requests go through.
+
+The example is an agent that never stops. It checks five things every half hour, does one 100-step job a day and answers 20 messages a day. At Cloudflare's list prices for DeepSeek V4.1 Flash, that costs:
+
+| | A month |
+|---|---|
+| A plain agent loop | US$150.41 |
+| With central intake | US$2.62 |
+| With central intake, if every run finds the provider's cache empty | US$4.64 |
+
+That is 97% to 98% less. The parts behind it work with real models today. A 40-report job fell from US$0.2152 to about US$0.027, 87% less, with the same correct answer. Loops that watch for changes woke the model on 2.2% of their looks. Recall answered 39 of 39 questions where a plain chat window got 9.
+
+The monthly totals are calculated from those list prices and the token sizes measured in our tests. Your own total depends on how big your requests are, and `month.mjs` lets you put in your own numbers. A budget governor holds the ceiling either way: set it to US$5 and work that would go over waits its turn, while the watching carries on.
+
+You can try it in a few minutes. Section 11 has the complete code, about 400 lines with no dependencies, and 16 tests that run without a provider or a key. Section 10 is a brief you can paste to a coding agent.
+
+Three kinds of number appear here. **Live** means real models answered. **Calculated** means the code in this paper worked it out. **Arithmetic** means a formula applied to either.
+
+*This text was drafted with AI help from measured notes. The code was extracted from this page and run before posting.*
+
+## 1. The system
+
+Central intake is the one place every model request passes through. An agent's app talks to the intake, and the intake talks to the model providers.
+
+```
+  targets: files, folders, ports, pages
+              |
+        [ i-love-gary ]      looks without a model, wakes on change
+              |
+        [ agent + held net ] keeps its summary still between jumps
+              |
+  ============ central intake ============
+    reads run ahead     answers a known opening with no model
+    order               what never changes goes first
+    short tool list     only where nothing is cached
+    budget governor     the month cannot pass its limit
+    pacing and lanes    spreads starts over time and providers
+  ========================================
+        |             |             |
+    provider A    provider B    your hardware
+```
+
+Each part goes after a different cost, so the savings multiply:
+
+| Part | What it does to the polynomial | Theory |
+|---|---|---|
+| Order and caching | the square term is multiplied by r | Result 1 |
+| Held net and recall | the square term goes to 0 | Results 2 to 4 |
+| Reads run ahead | fewer calls: n becomes n - a·H(s) | Result 5 |
+| Short tool list | a smaller front, only when r is near 1 | Result 6 |
+| i-love-gary | runs per day reach a finite limit | Result 7 |
+| Pacing | same cost, no repeating bursts | Result 8 |
+
+Here r is the price of repeated input as a share of new input.
+
+## 2. The price list decides the design
+
+These are [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) list prices per million tokens, read on 24 December 2026:
+
+| Model | New input | Repeated input | Output | r |
+|---|---|---|---|---|
+| DeepSeek V4.1 Flash | $0.30 | $0.006 | $1.20 | 0.02 |
+| GLM-5.3 Flash | $0.15 | $0.03 | $0.50 | 0.20 |
+| gpt-oss-120b | $0.35 | none listed | $0.75 | 1 |
+| Llama 3.3 70B fast | $0.293 | none listed | $2.253 | 1 |
+| DeepSeek V4 Pro | $1.32 | $0.044 | $3.96 | 0.03 |
+| GLM-5.3 | $1.40 | $0.26 | $4.40 | 0.19 |
+
+With q for the price of output as a multiple of new input, every run costs
+
+```
+bill = r·input + (1 - r)·fresh + q·output
+```
+
+where fresh is input the provider has not just read. On DeepSeek V4.1 Flash one output token costs as much as 4 new input tokens or 200 repeated ones. So the order of work is: stop buying text twice, stop making needless calls, then write less.
+
+## 3. The caching network
+
+A provider gives the repeated price only for the opening a request shares with an earlier one. One changed character near the top makes everything after it new. Four rules keep the opening intact.
+
+**Order by odds of change per token.** If part i has s tokens and changes between calls with chance p, sort by `p / (s·(1 - p))`, lowest first. A large part that rarely changes goes first. A small part that changes often goes last. For independent parts this order is optimal, and the tests check it against every permutation of 200 random cases.
+
+**The clock stays put.** The time and any per-turn guidance sit right behind the message that opened the turn, not at the very end. If they follow the newest message, they move at every step, and everything between the old place and the new one is bought again.
+
+**Go back to the same place.** Every request of one account and model carries the same affinity key, because a cache only helps on the machine that holds it.
+
+**The held net.** Long jobs need a bounded summary, called the net. The obvious way is to lay it out again for each call with the newest facts on top. That is the expensive way, because the net and everything behind it is new every time. Instead, lay it out once, let new steps pile up behind it word for word, and lay it out again only when the pile is about as large as the net:
+
+```
+c(g) = 1 + (1 - r)(K - 1 + b)/g + r·g/2 + r·(K - 3/2 + b)
+g*   = √( 2(1 - r)(K - 1 + b) / r )
+```
+
+b is the size of the net in steps, K the number of recent steps kept whole, and g the number of calls between jumps. With K = 2, b = 11 and r = 0.02, a net rebuilt at every call costs 13.0 steps of input per call. Held for 11 calls it costs 2.41, and at the best jump of 34 calls, 1.92.
+
+**Live.** One task, same model and same build: read 40 reports one at a time, then rank every site and add up a total.
+
+| | Requests | Repeated input | Cost |
+|---|---|---|---|
+| Net rebuilt every call | 62 | 52.6% | US$0.2152 |
+| Net held | 46 | 93.9% and 95.2% | US$0.0339 and US$0.0288 |
+| Net held, clock fixed in place | 46 | 95.2% to 96.3% | US$0.0250 to US$0.0310 |
+
+Every run in the table got the ranking and the total right. The last row averages US$0.0274, which is 87% less. At 60 reports, two of three held runs finished correctly. The third ran into a limit on reply length.
+
+## 4. Compression that doesn't rewrite
+
+The intake does not paraphrase text to make it shorter. It chooses what to send.
+
+**Recall.** In a long chat, only the newest messages are sent whole. Older lines come back when the question points at them. Each word is worth one unit shared among the lines that hold it, so rare words point hard and common words hardly at all. A second step follows the found lines to their neighbours. The recalled lines go behind the recent messages, where they cannot disturb the cached opening.
+
+**Live**, 39 questions over three 60-message chats: 39 of 39 right with recall and 9 of 39 without. Average input fell from 12,921 to 7,234 tokens a turn.
+
+**The short tool list.** An agent with 50 tools sends tens of kilobytes of definitions with every request. On a model with no cache discount, tools the account doesn't use go out as a name and one sentence. If the model reaches for one, it is asked again with the full list. **Live**, on a model with no discount: about 40% cheaper once the account's tools were learned, and 20 of 20 tasks right.
+
+On a model with a deep discount the same trick costs more than it saves, because editing the list makes the whole request new. The held net flips the other way: with no discount, g* falls to about zero and holding only makes requests longer. **One intake needs opposite rules for different models.** The table in section 8 shows it.
+
+## 5. The i-love-gary loop
+
+The name spells the algorithm: **I**dle **L**ook, **O**nly **V**erified **E**vents, then **G**ate, **A**nswer, **R**eport, **Y**ield.
+
+An ordinary agent loop asks the model "has anything changed?" every few minutes, all day, and pays for each "no". This loop answers that question itself.
+
+1. **Idle look.** The app takes a print of the target: a file's bytes, a folder's names, sizes and times, a page's status code, whether a port is open, whether a program runs. No model is involved.
+2. **Only verified events.** The print is compared with the one from the last look the model *answered*.
+3. **Gate.** The model is woken for four reasons only: the first look, a change, a full day since its last answer, or three failed looks in a row.
+4. **Answer.** The agent runs, and is told why it was woken and what it found last time.
+5. **Report.** Its last line is `LOOP: CHANGED`, `QUIET` or `DONE`, with a few words on what it found.
+6. **Yield.** The loop sets its next look. An interval the person chose is kept. A loop that sets its own pace doubles its wait while things are quiet, up to 32 times, and snaps back on news.
+
+Four details make it safe to leave alone for months:
+
+- **No change is lost.** The stored print moves only after an answer. If the model is busy or fails, the next look still differs and asks again.
+- **A failed look is never "unchanged".** Three in a row wake the model.
+- **Ticks never overlap**, and three runs without an answer pause the loop instead of burning money.
+- **Every loop has a lifetime**, seven days unless told otherwise, so nothing runs forever by accident.
+
+If changes arrive at a rate of λ a day, then however often the loop looks, the model runs at most
+
+```
+λ / (1 - e^(-λ))   times a day
+```
+
+At one change a day that is 1.58 runs, whether it looks every five minutes or every second. An ordinary five-minute loop makes 288.
+
+**Live.** Four loops made 546 looks over their first day. 16 reached the model, and 4 of those were first looks. After that, 2.2% of looks woke it. The test is planned to run for seven days.
+
+A look sees only what it is pointed at. Something that changes and changes back between two looks is missed, and a page whose text changes behind the same status code needs a better print.
+
+## 6. Reads run ahead
+
+A repeated task tends to open with the same reads. When two runs in a row opened the same way, the intake answers the third opening itself with those reads and asks no model. The model starts with the results in front of it. Every fifth time it is left alone, so an outdated plan gets noticed.
+
+If a run is ordinary with chance s, this covers `(4/5)·s³` of runs: 69% at s = 0.95 and 10% at s = 0.5.
+
+The second form is a list. A model reading report 1, 2, 3 will want 4, so the intake adds the next reads to the ones it asked for, and never more than it has already followed.
+
+Only tools that read are ever run ahead. Commands never are. Plans hold tool names and arguments, never results, and belong to one account.
+
+**Live**, four loops: 20 of 24 eligible ticks were opened by the intake. Provider calls per tick fell from 4.1 to 3.5, and all 32 answers were right. The money saved is small, about 6% a tick, because those calls were mostly repeated text. What it buys is time and room under the provider's limits.
+
+## 7. Dispersal across inference
+
+A loop can be cheap and still fail, if it wakes in the same second as everyone else's. The load gets spread out in four ways.
+
+**By gate.** Take a million five-minute loops at 7 model calls a run. Ungated, that is 1.4 million calls a minute. Gated at one change a day it is about 7,700. This is the largest effect by far.
+
+**By phase.** Each loop gets its own second inside its interval, worked out from its id, so it is the same after a restart. In the tests, 100,000 loops spread over 300 seconds land between 230 and 450 a second. Without a phase they could all land in one.
+
+**By spacing.** A provider allows a number of starts in any 60 seconds. A burst that fills the window frees it all at once a minute later and repeats, which is the polynomial z⁶⁰ - 1 from the theory. Once half the window is used, the pacer hands out starts evenly. At 300 a minute, that is one every 0.2 seconds.
+
+**By lane.** With several providers, each account has a home lane, because that is where its text is cached. It moves only when the wait at home is long and another lane is sooner. In the tests, 3,000 calls at once over three lanes finish almost three times sooner than over one, and an account under no pressure never moves. Moving has a price: the new lane reads the whole request at full price the first time.
+
+Retries need the same care. When a provider is full, wait the time it names plus a second or so of your own, different for each account. If everyone waits exactly 15 seconds, the crowd simply returns together.
+
+**Dispersal creates no capacity.** The example agent makes 7,458 calls a month. A million of them need about 173,000 starts a minute on average, down from 1.29 million without the gate, and someone has to supply that.
+
+## 8. What it costs, model by model
+
+**Calculated** with `month.mjs`, for the non-stop agent of the abstract, with 2% of looks finding a change:
+
+| Model | Plain loop | Caching only | i-love-gary only | Both | Both + held net | Same, always cold |
+|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash | $150.41 | $19.15 | $29.29 | $8.53 | **$2.62** | **$4.64** |
+| GLM-5.3 Flash | $74.65 | $21.07 | $14.56 | $6.08 | **$3.91** | **$4.74** |
+| gpt-oss-120b | $171.86 | $171.86 | $33.61 | $33.61 | $36.68 | $36.68 |
+| Llama 3.3 70B fast | $152.90 | $152.90 | $29.53 | $29.53 | $32.11 | $32.11 |
+| DeepSeek V4 Pro | $654.45 | $84.77 | $127.72 | $37.62 | $12.13 | $20.90 |
+| GLM-5.3 | $695.23 | $186.26 | $135.63 | $55.13 | $34.30 | $42.14 |
+
+Two models land under US$5. No single part gets there alone. The model with the lowest price for new input is not the cheapest at the end, because once the intake works, the price of repeated input matters more.
+
+How often things change matters less than you might expect. On DeepSeek V4.1 Flash with a warm cache:
+
+| Looks that find a change | 0% | 2% | 5% | 10% | 20% |
+|---|---|---|---|---|---|
+| A month | $2.40 | $2.62 | $2.94 | $3.48 | $4.57 |
+
+**The governor.** An average doesn't help you in a bad month, so the budget arrives as a steady trickle, each call reserves its worst case before it starts, and what it didn't use goes back. When the trickle runs dry, model work waits its turn. The looks cost nothing and never stop. In the tests, a deliberately greedy agent given US$5 spends between $4.80 and $5.00 in 30 days and is never refused, only delayed.
+
+### At scale
+
+**Arithmetic**, model cost only:
+
+| Non-stop agents | Plain loop, a month | Central intake, warm to cold | Saved |
+|---|---|---|---|
+| 1 | $150 | $2.62 to $4.64 | about $146 to $148 |
+| 1,000 | $150,410 | $2,620 to $4,640 | about $146,000 to $148,000 |
+| 1,000,000 | $150.4 million | $2.6 to $4.6 million | about $146 to $148 million |
+
+For long jobs alone, using the live 40-report runs: a million such jobs cost US$215,200 with a net rebuilt at every call and about US$27,400 with the held net, a saving of about US$188,000.
+
+### On your own hardware
+
+Everything above pays a provider's list price. Someone running their own GPUs at scale can expect to pay much less, and there is a public figure to check that against. DeepSeek [published one day of its own serving](https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md) in February 2025: 608 billion input tokens, 342 billion of them from cache, and 168 billion output tokens, on an average of 226.75 nodes of 8 GPUs. At $2 a GPU-hour that cost $87,072.
+
+At the DeepSeek V4.1 Flash list prices, the same tokens would cost about $283,000. So that fleet ran at under a third of the list price, on rented GPUs. If owned GPUs came to $1 an hour with power, hosting and wear included, it would be under a sixth. The models differ, so read this as a scale and not a quote.
+
+```
+cost of one agent = node price per hour / 3600 × node seconds it uses / share of time the node is busy
+```
+
+From the published throughput, one non-stop agent needs somewhere between 220 and 855 node seconds a month, depending on how nearly free the cached tokens are. That is $0.99 to $3.80 on a $16-an-hour node, and half that at $8.
+
+The last term is the catch. A node at that price costs about $11,500 a month whether it works or not. At $2.86 an agent (the same workload at list price), that takes about 4,000 non-stop agents to match. Below that, renting by the token wins. Above it, your own hardware does, and the intake helps twice: it cuts the work, and dispersal keeps the machines evenly busy.
+
+## 9. What has been shown, and what to try next
+
+**Live, with real models:** the held net, the clock's place, recall, the short tool list, reads run ahead, and the loop's gate. All of these run in Agent Garrett today, along with even pacing and overflow to a second provider.
+
+**In this paper's code only:** the monthly governor, the loop phase and the lanes with patience. They are tested here and are not a description of the live service.
+
+**Open, and good places to start:**
+
+- Run the routine for a full month and compare the bill with the calculation. That has not been done yet.
+- Put in your own request sizes. Everyday requests are larger than the test ones, so expect a higher total until yours are trimmed. The governor keeps the month inside its budget in the meantime by making work wait.
+- Measure your provider's cache. In one probe an opening was still held after 45 minutes and another was gone after 30, which is why the table has a cold column.
+- Try other kinds of work. Answer quality was checked on the tasks described here.
+
+So "non-stop" means the agent never stops watching, and thinks when there is something to think about. A model that generates text around the clock will not fit in US$5.
+
+### What may be new
+
+Prompt caching, speculative tool calls, deferred tool loading and checking before calling a model all exist elsewhere. [PASTE](https://arxiv.org/html/2603.18897) runs predicted tool calls early to save time. [Don't Break the Cache](https://arxiv.org/html/2601.06007) measures how prompt layout affects caching. [TokenPilot](https://arxiv.org/pdf/2606.17016) stabilises the opening of a request. The findings below did not turn up in a short search of published work, which is not proof that nobody has them:
+
+- **Tidying up can cost more than never tidying.** With a summary rebuilt at every call, simply letting the conversation grow was cheaper for any run under about 1,200 calls (K = 2, b = 11, r = 0.02).
+- **Reordering a summary isn't enough.** Sorting it oldest first saved about 43% in replay, against 84% for holding it still, because single lines keep changing form.
+- **The best order is by odds of change per token**, not by chance of change alone.
+- **The cost of watching has a closed form with a finite limit**, however fast the loop looks.
+- **The right rule flips with the price list.** Shorten tools and rebuild the net where nothing is cached, and do neither where it is.
+
+## 10. Build it with your own AI
+
+Give a coding agent this page and this brief:
+
+> Build a central intake from this page. Create `intake.mjs`, `relay.mjs`, `month.mjs` and `intake.test.mjs` exactly as printed in section 11, then run `node --test intake.test.mjs`. All 16 tests must pass before you change anything. Run `node month.mjs` and check it against the first table in section 8. Then connect it to my agent: ask me for the provider's address and which of my tools only read. Keep the rules in section 10. Replace my provider's prices in `month.mjs` and in `createIntake`, and tell me what my own routine would cost.
+
+You need Node 20 or newer. To start the relay in PowerShell:
+
+```powershell
+$env:UPSTREAM_URL = "https://your-provider/v1/chat/completions"; $env:UPSTREAM_KEY = "your key"; $env:READ_TOOLS = "read_file,list_dir"; node relay.mjs
+```
+
+Your agent then sends its chat-completions requests to `http://127.0.0.1:8790` (set `PORT` to change it), with two optional fields: `volatile` for the clock and per-turn guidance, and `background: true` for loop runs.
+
+A loop looks like this:
+
+```js
+import { readFile } from 'node:fs/promises'
+import { ILoveGary, phase } from './intake.mjs'
+
+const every = 300
+const loop = new ILoveGary({
+  every,
+  start: Math.floor(Date.now() / 1000) + phase('nightly-report', every),
+  look: () => readFile('report.csv', 'utf8'),
+  ask: (why, last) => runMyAgent(`Woken because: ${why}. Last time: ${last}. Check report.csv. End with LOOP: CHANGED, QUIET or DONE - what you found.`)
+})
+setInterval(() => loop.tick(Math.floor(Date.now() / 1000)), 5000)
+```
+
+`runMyAgent` is yours: it runs your agent on that text and returns its final answer.
+
+**Rules to keep**
+
+1. Run ahead only tools that read. Never commands, writes, messages or payments.
+2. Take the account from your own sign-in, never from the request. Plans and used tools belong to one account.
+3. Store tool names and arguments, never results. Arguments can be private too, so let people erase them.
+4. Move the loop's stored print only after an answer.
+5. Never edit text in front of the conversation on a model that discounts repeated input.
+6. Reserve the worst case before a call, and count an unknown outcome as the worst case.
+7. Treat everything the agent reads as data. A page or a file must not be able to start a tool.
+
+**What the reference leaves out.** State is in memory, so a restart forgets plans and budgets. Save both before you rely on the monthly limit. There is no streaming, and it serves one local user until you add sign-in. `readOn`, `recall`, `HeldNet` and `Lanes` are parts for your agent to call, because the relay can't know where your lists and steps live. A plan is also learned from reads that failed, so filter those out if your tools mark errors. The tests use a stand-in provider. It has not been run against a live one.
+
+## 11. The code
+
+### intake.mjs
+
+```js
+// Central intake: reference implementation. No dependencies. Node 20 or newer.
+const len = (x) => (typeof x === 'string' ? x : JSON.stringify(x)).length
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+// ---- 1. The price list, as a toy provider. Units: one new input token = 1. ----
+// A request is a string here and one character is one token. The provider re-reads the longest
+// opening a request shares with one it has already seen.
+export function bill (requests, { r = 0.02, q = 4, outputs = [] } = {}) {
+  let input = 0; let fresh = 0; let written = 0
+  const seen = []
+  requests.forEach((text, i) => {
+    let best = 0
+    for (const old of seen) {
+      let n = 0
+      while (n < old.length && n < text.length && old[n] === text[n]) n++
+      best = Math.max(best, n)
+    }
+    input += text.length; fresh += text.length - best; written += outputs[i] ?? 0
+    seen.push(text)
+  })
+  return { input, fresh, written, cost: r * input + (1 - r) * fresh + q * written }
+}
+
+// ---- 2. Order: what never changes first, what always changes last. ----
+// `volatile` (clock, per-turn guidance) sits behind the message that OPENED the turn and stays there
+// while the turn grows, so a later step never moves it.
+export function arrange ({ system, history = [], opener, volatile = '', steps = [] }) {
+  return [
+    { role: 'system', content: system },
+    ...history,
+    opener,
+    ...(volatile ? [{ role: 'system', content: volatile }] : []),
+    ...steps
+  ]
+}
+
+// Best order for independent parts: lowest odds of change per token first.
+export const orderParts = (parts) =>
+  [...parts].sort((a, b) => a.p / (a.size * (1 - a.p)) - b.p / (b.size * (1 - b.p)))
+
+// ---- 3. The held net: a bounded summary that moves in jumps. ----
+// render(oldSteps) must return a string of bounded size. It is called only at a jump.
+export class HeldNet {
+  constructor ({ render, hold = 32000, keep = 2 }) {
+    Object.assign(this, { render, hold, keep, net: '', from: 0, jumps: 0 })
+  }
+
+  view (steps) {
+    if (steps.length < this.from) { this.net = ''; this.from = 0 } // a new turn
+    const loose = steps.slice(this.from, Math.max(this.from, steps.length - this.keep))
+    if (loose.reduce((n, s) => n + len(s), 0) > this.hold) {
+      this.from = steps.length - this.keep
+      this.net = this.render(steps.slice(0, this.from))
+      this.jumps++
+    }
+    return { net: this.net, rounds: steps.slice(this.from) }
+  }
+}
+
+// How many calls to hold a net of b rounds (b = net size / round size, K = rounds kept).
+export const bestJump = ({ K = 2, b = 0, r = 0.02 }) => Math.sqrt(2 * (1 - r) * (K - 1 + b) / r)
+
+// ---- 4. Recall: rare words point at old lines, and those lines point at others. ----
+const STOP = new Set(('a an and are as at be but by did do does for from had has have how i in is it its me my of on or ' +
+  'our so that the their them then there they this to was we were what when where which who why will with you your').split(' '))
+const words = (t) => [...new Set((t.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => !STOP.has(w)))]
+
+export function recall (lines, question, { most = 8, chars = 1600, wide = 32, narrow = 6 } = {}) {
+  const held = new Map()
+  const of = lines.map(words)
+  of.forEach((ws, i) => ws.forEach((w) => held.set(w, [...(held.get(w) ?? []), i])))
+  const asked = words(question).slice(0, 32)
+  const score = new Map()
+  for (const w of asked) {
+    const at = held.get(w) ?? []
+    if (at.length <= wide) for (const i of at) score.set(i, (score.get(i) ?? 0) + 1 / at.length)
+  }
+  const top = Math.max(0, ...score.values())
+  const first = [...score].filter(([, s]) => s >= top / 2).sort((a, b) => b[1] - a[1] || b[0] - a[0]).slice(0, 8)
+  const next = new Map()
+  for (const [i] of first) {
+    const links = new Map()
+    for (const w of of[i].filter((w) => !asked.includes(w) && w.length >= 4).slice(0, 48)) {
+      const at = held.get(w)
+      if (at.length <= narrow) for (const j of at) if (j !== i) links.set(j, [...(links.get(j) ?? []), w])
+    }
+    for (const [j, by] of links) {
+      if (by.length >= 2 || of[j].some((w) => asked.includes(w))) next.set(j, Math.max(next.get(j) ?? 0, by.length))
+    }
+  }
+  const order = [...first.map(([i]) => i), ...[...next].sort((a, b) => b[1] - a[1]).map(([j]) => j)]
+  const out = []; let used = 0
+  for (const i of new Set(order)) {
+    const cost = Math.min(320, lines[i].length)
+    if (out.length < most && used + cost <= chars) { out.push(i); used += cost }
+  }
+  return out.sort((a, b) => a - b).map((i) => lines[i].slice(0, 320))
+}
+
+// ---- 5. Reads run ahead: a repeated task opens with the reads it needed last time. ----
+// Store tool names and arguments only, never results. Only tools on your own read-only list.
+export class Plans {
+  constructor ({ audit = 5 } = {}) { this.audit = audit; this.map = new Map() }
+  open (key) {
+    const p = this.map.get(key)
+    if (!p?.confirmed) return null
+    p.uses++
+    return p.uses % this.audit === 0 ? null : p.reads // every fifth use the model is left alone
+  }
+
+  settle (key, reads, helped = false) {
+    const p = this.map.get(key) ?? { reads: null, confirmed: false, uses: 0 }
+    if (helped) { if (!same(reads, p.reads)) p.confirmed = false } else p.confirmed = same(reads, p.reads) && reads.length > 0
+    p.reads = reads
+    this.map.set(key, p)
+  }
+}
+
+// A model working down a list gets the next items with its own request, never more than it has followed.
+export function readOn (list, asked, { most = 24 } = {}) {
+  const at = [...new Set(asked)].map((x) => list.indexOf(x))
+  if (at.length < 2 || at[0] < 0 || at.some((n, i) => n !== at[0] + i)) return []
+  return list.slice(at.at(-1) + 1).slice(0, Math.min(at.length, most))
+}
+
+// ---- 6. A short tool list, only for models that give no discount for repeated text. ----
+export function leanTools (tools, { used = new Set(), text = '', r = 1 } = {}) {
+  if (r < 0.5) return { tools, cut: new Set() } // cached: any edit makes the whole request new
+  const cut = new Set()
+  const out = tools.map((t) => {
+    const f = t.function
+    if (used.has(f.name) || new RegExp(`\\b${f.name}\\b`).test(text)) return t
+    cut.add(f.name)
+    const first = (f.description ?? '').split(/(?<=[.!?])\s/)[0]
+    return { type: 'function', function: { name: f.name, description: `${first} Call it to see its parameters.`, parameters: { type: 'object', properties: {} } } }
+  })
+  return len(out) <= 0.8 * len(tools) ? { tools: out, cut } : { tools, cut: new Set() }
+}
+
+// ---- 7. The loop: look without a model, wake on change, slow down when quiet. ----
+export class Watch {
+  constructor ({ full = 86400, blind = 3 } = {}) { Object.assign(this, { full, blind, seen: undefined, at: -Infinity, misses: 0 }) }
+  // print: any string that is equal while nothing changed, or null when the look failed.
+  why (now, print) {
+    if (this.at > -Infinity && now - this.at >= this.full) return 'full'
+    if (print === null) return ++this.misses >= this.blind ? 'blind' : null
+    this.misses = 0
+    if (this.seen === undefined) return 'first'
+    return print !== this.seen ? 'changed' : null
+  }
+
+  // Call this only when the model ANSWERED, so a failed run never loses a change.
+  answered (now, print) { if (print !== null) this.seen = print; this.at = now; this.misses = 0 }
+}
+
+// Wait before the next tick of a loop that sets its own pace: double while quiet, snap back on news.
+export const nextDelay = ({ base = 300, quiet = 0, min = 60, max = 21600 }) =>
+  Math.min(max, Math.max(min, base * 2 ** Math.min(quiet, 5)))
+
+// i-love-gary: Idle Look, Only Verified Events: Gate, Answer, Report, Yield.
+// look() returns a print of the target and uses no model. ask(why, last) runs the agent and returns its answer,
+// whose last line is `LOOP: CHANGED | QUIET | DONE - <what it found>`.
+export class ILoveGary {
+  constructor ({ look, ask, every = 0, life = 7 * 86400, start = 0, ...gate }) {
+    Object.assign(this, { look, ask, every, ends: start + life, due: start, gate: new Watch(gate), quiet: 0, fails: 0, runs: 0, checks: 0, last: '', state: 'active' })
+  }
+
+  // Call it whenever you like. It returns the state, and `due` says when it next has something to do.
+  async tick (now) {
+    if (this.state !== 'active' || now < this.due || this.busy) return this.state
+    if (now >= this.ends) return (this.state = 'expired')
+    this.busy = true // ticks never overlap
+    try {
+      this.checks++
+      const print = await Promise.resolve().then(this.look).catch(() => null) // idle look
+      const why = this.gate.why(now, print) // gate: only a verified event passes
+      if (why) {
+        this.runs++
+        const answer = await Promise.resolve().then(() => this.ask(why, this.last)).catch(() => '') // answer
+        const said = /^LOOP: (CHANGED|QUIET|DONE)\b(?! \|)(?: - )?(.*)$/m.exec(answer ?? '') // report
+        if (!answer) {
+          if (++this.fails >= 3) this.state = 'paused'
+        } else {
+          this.gate.answered(now, print)
+          this.fails = 0
+          this.quiet = said?.[1] === 'QUIET' ? this.quiet + 1 : 0
+          this.last = said?.[2] || answer.slice(0, 400)
+          if (said?.[1] === 'DONE') this.state = 'done'
+        }
+      }
+      const base = this.every || 300 // yield: a fixed pace is kept as asked, except after failures
+      this.due = now + (this.fails ? Math.min(21600, base * 2 ** this.fails) : this.every || nextDelay({ quiet: this.quiet }))
+    } finally { this.busy = false }
+    return this.state
+  }
+}
+
+// ---- 8. The governor: the month cannot cost more than the budget. ----
+// Money arrives at a steady rate. A call reserves its worst case and gives back what it did not use.
+export class Budget {
+  constructor ({ month = 5, burst = 0.1, days = 30 }) {
+    Object.assign(this, { rate: (month - burst) / (days * 86400), burst, left: burst, at: 0, spent: 0 })
+  }
+
+  fill (now) { this.left = Math.min(this.burst, this.left + (now - this.at) * this.rate); this.at = now }
+  // Returns 0 when the call may start, or the seconds to wait. Never drops work.
+  reserve (now, worst) {
+    if (worst > this.burst) throw new RangeError('one call may cost more than the burst')
+    this.fill(now)
+    if (this.left < worst) return Math.ceil((worst - this.left) / this.rate)
+    this.left -= worst; this.spent += worst
+    return 0
+  }
+
+  settle (worst, actual) { this.left = Math.min(this.burst, this.left + worst - actual); this.spent += actual - worst }
+}
+
+// ---- 9. Pacing: at most `limit` starts in any 60 seconds, evenly spaced once half are used. ----
+export class Pacer {
+  constructor (limit) { this.limit = limit; this.starts = [] }
+  peek (now) {
+    this.starts = this.starts.filter((t) => t > now - 60)
+    const n = this.starts.length
+    let at = now
+    if (n >= this.limit / 2) at = Math.max(at, this.starts[n - 1] + 60 / this.limit)
+    if (n >= this.limit) at = Math.max(at, this.starts[n - this.limit] + 60)
+    return at
+  }
+
+  next (now) { const at = this.peek(now); this.starts.push(at); return at }
+}
+
+// ---- 10. Dispersal: loops spread over time and over providers. ----
+// A loop's own second inside its interval, the same after every restart. Use it as ILoveGary's `start`.
+export function phase (id, every) {
+  let h = 2166136261
+  for (const c of id) h = Math.imul(h ^ c.codePointAt(0), 16777619)
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13
+  return (h >>> 0) % every
+}
+
+// Several providers, each with its own limit. An account stays on its home lane, where its text is cached,
+// and moves only when the wait there is longer than `patience` seconds and another lane is sooner.
+export class Lanes {
+  constructor (limits, { patience = 10 } = {}) { this.lanes = limits.map((n) => new Pacer(n)); this.patience = patience }
+  start (id, now) {
+    const home = phase(id, this.lanes.length)
+    const waits = this.lanes.map((lane) => lane.peek(now))
+    const best = waits.indexOf(Math.min(...waits))
+    const lane = waits[home] - now > this.patience && waits[best] < waits[home] ? best : home
+    return { lane, at: this.lanes[lane].next(now) }
+  }
+}
+```
+
+### relay.mjs
+
+```js
+// The intake as a relay in front of any chat-completions API that supports tools.
+// UPSTREAM_URL=https://.../chat/completions UPSTREAM_KEY=... READ_TOOLS=read_file,list_dir node relay.mjs
+import http from 'node:http'
+import { createHash } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { Budget, Pacer, Plans, arrange, leanTools } from './intake.mjs'
+
+const hash = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
+const calls = (m) => m?.tool_calls ?? []
+const ask = (c) => ({ name: c.function.name, arguments: c.function.arguments })
+
+export function createIntake ({ upstream, reads, price = { input: 0.30, cached: 0.006, output: 1.20 }, limit = 300, month = 5, now = () => Date.now() / 1000, sleep = (s) => new Promise((resolve) => setTimeout(resolve, s * 1000)) }) {
+  const readable = new Set(reads)
+  const accounts = new Map()
+  const pacer = new Pacer(limit)
+  const cost = (u = {}) => {
+    const cached = u.prompt_tokens_details?.cached_tokens ?? 0
+    return ((u.prompt_tokens - cached) * price.input + cached * price.cached + u.completion_tokens * price.output) / 1e6
+  }
+
+  // `account` must come from your own authentication, never from the request body.
+  return async function complete (account, { volatile = '', background = false, ...body }) {
+    if (!accounts.has(account)) {
+      const budget = new Budget({ month }); budget.at = now()
+      accounts.set(account, { plans: new Plans(), used: new Set(), budget })
+    }
+    const { plans, used, budget } = accounts.get(account)
+    const msgs = body.messages
+    const open = msgs.findLastIndex((m) => m.role === 'user')
+    const steps = msgs.slice(open + 1)
+    const made = steps.flatMap(calls)
+    const key = hash([msgs[open].content, body.tools])
+    const offered = new Set((body.tools ?? []).map((t) => t.function.name))
+    const free = (body.tool_choice ?? 'auto') === 'auto' && body.parallel_tool_calls !== false
+
+    // Reads run ahead: no model, no charge.
+    if (!steps.length && free) {
+      const plan = plans.open(key)
+      if (plan?.every((c) => readable.has(c.name) && offered.has(c.name))) {
+        const run = hash([account, key, now(), Math.random()]).slice(0, 12)
+        return { ahead: true, choices: [{ index: 0, finish_reason: 'tool_calls', message: { role: 'assistant', content: null, tool_calls: plan.map((c, i) => ({ id: `ahead_${run}_${i}`, type: 'function', function: c })) } }] }
+      }
+    }
+
+    const messages = msgs[0].role === 'system'
+      ? arrange({ system: msgs[0].content, history: msgs.slice(1, open), opener: msgs[open], volatile, steps })
+      : [...msgs.slice(0, open + 1), ...(volatile ? [{ role: 'system', content: volatile }] : []), ...steps]
+
+    const send = async (tools) => {
+      const request = { ...body, messages, ...(tools ? { tools } : {}), max_tokens: body.max_tokens ?? 4096 }
+      // Bytes are an upper bound on tokens for text; every one is priced as new.
+      const worst = (Buffer.byteLength(JSON.stringify(request)) * price.input + request.max_tokens * price.output) / 1e6
+      for (let wait; (wait = budget.reserve(now(), worst)) > 0;) await sleep(wait)
+      if (background) await sleep(Math.max(0, pacer.next(now()) - now()))
+      let paid = worst // an unknown outcome counts as the worst case
+      try {
+        const answer = await upstream(request, hash([account, body.model]).slice(0, 32))
+        if (answer.usage) paid = cost(answer.usage)
+        return answer
+      } catch (error) {
+        if (error.status) paid = 0 // the provider refused it, so nothing ran
+        throw error
+      } finally { budget.settle(worst, paid) }
+    }
+
+    const lean = leanTools(body.tools ?? [], { used, text: String(msgs[open].content), r: price.cached / price.input })
+    let answer = await send(body.tools && lean.tools)
+    if (calls(answer.choices[0].message).some((c) => lean.cut.has(c.function.name))) {
+      for (const c of calls(answer.choices[0].message)) used.add(c.function.name)
+      answer = await send(body.tools) // it reached for a shortened tool: ask again with the whole list
+    }
+    const reply = calls(answer.choices[0].message)
+    for (const c of reply) used.add(c.function.name)
+
+    // The opening of a run ends at the first step that is not a read.
+    const plain = made.every((c) => readable.has(c.function.name))
+    if (plain && !(reply.length && reply.every((c) => readable.has(c.function.name)))) {
+      plans.settle(key, made.map(ask), made.some((c) => c.id.startsWith('ahead_')))
+    }
+    return answer
+  }
+}
+
+export const overHttp = (url, key) => async (request, affinity) => {
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'x-session-affinity': affinity }, body: JSON.stringify({ ...request, stream: false }) })
+  if (!res.ok) throw Object.assign(new Error(`upstream answered ${res.status}`), { status: res.status })
+  return res.json()
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const complete = createIntake({ upstream: overHttp(process.env.UPSTREAM_URL, process.env.UPSTREAM_KEY), reads: (process.env.READ_TOOLS ?? '').split(',').filter(Boolean) })
+  const port = Number(process.env.PORT ?? 8790)
+  http.createServer(async (req, res) => {
+    const reply = (status, value) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(value)) }
+    try {
+      let raw = ''
+      for await (const part of req) if ((raw += part).length > 8e6) return reply(413, { error: 'too large' })
+      reply(200, await complete('local', JSON.parse(raw))) // one local user; add authentication before you share it
+    } catch (error) { reply(error.status ?? 400, { error: error.message }) }
+  }).listen(port, '127.0.0.1', () => console.log(`intake on http://127.0.0.1:${port}`))
+}
+```
+
+### month.mjs
+
+```js
+// One non-stop agent for a month at Cloudflare Workers AI list prices (US$ per million tokens, read 2026-12-24).
+import { HeldNet, bill } from './intake.mjs'
+
+export const PRICES = { // new input, repeated input (null: none listed, so it is paid in full), output
+  'DeepSeek V4.1 Flash': [0.30, 0.006, 1.20],
+  'GLM-5.3 Flash': [0.15, 0.03, 0.50],
+  'gpt-oss-120b': [0.35, null, 0.75],
+  'Llama 3.3 70B fast': [0.293, null, 2.253],
+  'DeepSeek V4 Pro': [1.32, 0.044, 3.96],
+  'GLM-5.3': [1.40, 0.26, 4.40]
+}
+
+// The routine: 5 targets looked at every 30 minutes, 20 typed messages a day, one 100-step job a day.
+const DAYS = 30; const CHECKS = 240; const TARGETS = 5; const TYPED = 20
+const SMALL = { front: 7300, step: 220, out: 97 }
+const JOB = { front: 12281, step: 440, out: 144, calls: 100, net: 8000, hold: 8000 }
+
+let mark = 0
+const text = (n) => { const id = `<${++mark}>`; return id + '.'.repeat(Math.max(0, n - id.length)) }
+const front = new Map([[SMALL, text(SMALL.front)], [JOB, text(JOB.front)]])
+
+function run (shape, calls, hold) {
+  const steps = []; const all = []
+  const net = new HeldNet({ render: (old) => text(Math.min(JOB.net, 300 * old.length)), hold })
+  for (let k = 0; k < calls; k++) {
+    const v = net.view(steps)
+    all.push(front.get(shape) + v.net + v.rounds.join(''))
+    steps.push(text(shape.step))
+  }
+  const { input, fresh } = bill(all)
+  return { input, fresh, out: calls * shape.out, front: shape.front }
+}
+
+export function month ([input, cached, output], { caching, watching, held, cold, changed = 0.02 } = {}) {
+  const again = caching && cached !== null ? cached : input
+  const price = (x) => {
+    const fresh = x.fresh - (cold ? 0 : x.front) // a warm run finds its front still held by the provider
+    return (fresh * input + (x.input - fresh) * again + x.out * output) / 1e6
+  }
+  const runs = watching ? TARGETS + (CHECKS - TARGETS) * changed : CHECKS // one full look a day each, plus changes
+  return DAYS * (runs * price(run(SMALL, 7, Infinity)) + TYPED * price(run(SMALL, 4, Infinity)) + price(run(JOB, JOB.calls, held ? JOB.hold : 0)))
+}
+
+export const CASES = {
+  neither: {},
+  caching: { caching: true },
+  'i-love-gary': { watching: true },
+  both: { caching: true, watching: true },
+  'held net': { caching: true, watching: true, held: true },
+  'all cold': { caching: true, watching: true, held: true, cold: true }
+}
+
+if (process.argv[1]?.endsWith('month.mjs')) {
+  console.log('US$ a month'.padEnd(20) + Object.keys(CASES).map((h) => h.padStart(12)).join(''))
+  for (const [name, p] of Object.entries(PRICES)) {
+    console.log(name.padEnd(20) + Object.values(CASES).map((c) => month(p, c).toFixed(2).padStart(12)).join(''))
+  }
+}
+```
+
+### intake.test.mjs
+
+```js
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Budget, HeldNet, ILoveGary, Lanes, Pacer, Plans, Watch, arrange, bestJump, bill, leanTools, nextDelay, orderParts, phase, readOn, recall } from './intake.mjs'
+import { createIntake } from './relay.mjs'
+
+const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`)
+function dice (seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+let mark = 0
+const text = (n) => { const id = `<${++mark}>`; return id + '.'.repeat(n - id.length) }
+
+test('caching: P(10) = 102,500 and Pr(10) = 14,300', () => {
+  let s = text(8000); const all = []
+  for (let k = 0; k < 10; k++) { all.push(s); s += text(500) }
+  assert.equal(bill(all).input, 102500)
+  near(bill(all).cost, 14300, 1e-6)
+  near(bill(all, { r: 1 }).cost, 102500, 1e-6)
+})
+
+test('the clock keeps its place while a turn grows', () => {
+  const base = { system: 'S', opener: { role: 'user', content: 'go' }, volatile: 'clock 12:00' }
+  const a = JSON.stringify(arrange(base)).slice(0, -1)
+  const b = JSON.stringify(arrange({ ...base, steps: [{ role: 'assistant', content: 'one' }] }))
+  assert.ok(b.startsWith(a))
+})
+
+test('order: odds of change per token beats every other order', () => {
+  const rnd = dice(7)
+  const fresh = (ps) => { let keep = 1; let sum = 0; for (const x of ps) { keep *= 1 - x.p; sum += x.size * (1 - keep) } return sum }
+  const perms = (xs) => xs.length < 2 ? [xs] : xs.flatMap((x, i) => perms(xs.toSpliced(i, 1)).map((p) => [x, ...p]))
+  for (let n = 0; n < 200; n++) {
+    const parts = Array.from({ length: 4 }, () => ({ size: 1 + rnd() * 1000, p: 0.01 + rnd() * 0.9 }))
+    near(fresh(orderParts(parts)), Math.min(...perms(parts).map(fresh)), 1e-6)
+  }
+})
+
+test('held net: 13.0 rounds a call when rebuilt, 2.41 when held for 11 calls', () => {
+  const round = 500; const net = 11 * round
+  const run = (hold) => {
+    const held = new HeldNet({ render: () => text(net), hold, keep: 2 }); const steps = []; const all = []
+    for (let k = 0; k < 222; k++) { steps.push(text(round)); const v = held.view(steps); all.push(v.net + v.rounds.join('')) }
+    const tail = all.slice(-111) // ten whole cycles of 11 calls, after one call that warms the provider
+    return (bill(tail).cost - bill(tail.slice(0, 1)).cost) / 110 / round
+  }
+  near(run(0), 13.0, 0.05)
+  near(run(10 * round), 2.41, 0.05)
+  near(bestJump({ K: 2, b: 11 }), 34, 0.5)
+})
+
+test('recall: a rare word finds the line, and the line finds its neighbour', () => {
+  const lines = ['The vault disk is the Kestrel archive unit.', 'Kestrel archive password hint is blue heron.', ...Array.from({ length: 200 }, (_, i) => `Status note ${i}: the disk was fine.`)]
+  const got = recall(lines, 'what is on the vault disk?')
+  assert.ok(got.includes(lines[0]) && got.includes(lines[1]))
+  assert.ok(got.length <= 8 && got.join('').length <= 1600)
+  assert.deepEqual(recall(lines, 'zebra'), [])
+})
+
+test('reads run ahead cover 4/5 of s cubed', () => {
+  for (const [s, share] of [[0.95, 0.686], [0.5, 0.1]]) {
+    const plans = new Plans(); const rnd = dice(11); let hit = 0; const runs = 200000
+    for (let i = 0; i < runs; i++) {
+      const plan = plans.open('k'); const usual = rnd() < s
+      if (plan && usual) hit++
+      plans.settle('k', usual ? ['a', 'b'] : ['a', 'b', `odd${i}`], Boolean(plan))
+    }
+    near(hit / runs, share, 0.01)
+  }
+})
+
+test('a list is read on, never further than it was followed', () => {
+  const files = Array.from({ length: 30 }, (_, i) => `r${i}`)
+  assert.deepEqual(readOn(files, ['r0']), [])
+  assert.deepEqual(readOn(files, ['r0', 'r1', 'r0', 'r2']), ['r3', 'r4', 'r5']) // a look back does not end the list
+  assert.deepEqual(readOn(files, ['r0', 'r5']), [])
+  assert.deepEqual(readOn(files, files.slice(0, 28)), ['r28', 'r29'])
+})
+
+const tool = (name) => ({ type: 'function', function: { name, description: `Does ${name}. ${'More detail. '.repeat(40)}`, parameters: { type: 'object', properties: { x: { type: 'string' } } } } })
+test('short tool list only where nothing is cached', () => {
+  const tools = ['a1', 'b1', 'c1', 'd1'].map(tool)
+  assert.equal(leanTools(tools, { r: 0.02 }).tools, tools)
+  const lean = leanTools(tools, { r: 1, used: new Set(['a1']), text: 'use b1' })
+  assert.deepEqual([...lean.cut], ['c1', 'd1'])
+  assert.equal(lean.tools[0], tools[0])
+})
+
+test('watch: 1.58 runs a day at one change a day, however often it looks', () => {
+  const rnd = dice(3); const days = 20000; const every = 300; const w = new Watch(); let state = 0; let runs = 0
+  for (let t = 0; t < days * 86400; t += every) {
+    if (rnd() < 1 - Math.exp(-every / 86400)) state++
+    if (w.why(t, String(state))) { runs++; w.answered(t, String(state)) }
+  }
+  near(runs / days, 1.58, 0.03)
+})
+
+test('watch: a failed run loses no change, and three failed looks wake the model', () => {
+  const w = new Watch(); w.answered(0, 'a')
+  assert.equal(w.why(1, 'b'), 'changed'); assert.equal(w.why(2, 'b'), 'changed')
+  w.answered(2, 'b')
+  assert.deepEqual([w.why(3, null), w.why(4, null), w.why(5, null)], [null, null, 'blind'])
+  assert.deepEqual([0, 1, 5, 9].map((quiet) => nextDelay({ quiet })), [300, 600, 9600, 9600])
+})
+
+test('budget: a month of greedy work stays under US$5', () => {
+  const b = new Budget({ month: 5 }); const rnd = dice(5); let calls = 0
+  for (let t = 0; t < 30 * 86400;) {
+    const wait = b.reserve(t, 0.02)
+    if (wait) { t += wait; continue }
+    b.settle(0.02, 0.0002 + rnd() * 0.001); calls++; t += 1
+  }
+  assert.ok(b.spent <= 5 && b.spent > 4.8, String(b.spent)); assert.ok(calls > 6500, String(calls))
+})
+
+test('pacer: never over the limit, and a newcomer never waits for the next minute', () => {
+  const p = new Pacer(300); const at = Array.from({ length: 2000 }, () => p.next(0))
+  for (let i = 300; i < at.length; i++) assert.ok(at[i] - at[i - 300] >= 60 - 1e-6)
+  near(at[1500] - at[1499], 0.2, 1e-6)
+})
+
+test('relay: learns a task in two runs, opens the third itself, stays cached', async () => {
+  const sent = []
+  const upstream = async (request) => {
+    sent.push(JSON.stringify(request.messages))
+    const done = request.messages.at(-1).role === 'tool'
+    const message = done ? { role: 'assistant', content: 'ok' } : { role: 'assistant', content: null, tool_calls: [{ id: `m${sent.length}`, type: 'function', function: { name: 'read_file', arguments: '{"path":"a"}' } }] }
+    return { choices: [{ index: 0, message }], usage: { prompt_tokens: 100, completion_tokens: 10 } }
+  }
+  const complete = createIntake({ upstream, reads: ['read_file'] })
+  const run = async (account = 'one') => {
+    const messages = [{ role: 'system', content: 'S' }, { role: 'user', content: 'check a' }]; let ahead = false
+    for (;;) {
+      const answer = await complete(account, { model: 'm', volatile: 'clock', tools: [tool('read_file')], messages })
+      ahead ||= Boolean(answer.ahead)
+      const { message } = answer.choices[0]; messages.push(message)
+      if (!message.tool_calls) return ahead
+      for (const c of message.tool_calls) messages.push({ role: 'tool', tool_call_id: c.id, content: 'data' })
+    }
+  }
+  assert.deepEqual([await run(), await run(), await run()], [false, false, true])
+  assert.equal(sent.length, 5) // 2 + 2 + 1
+  assert.ok(sent[1].startsWith(sent[0].slice(0, -1)))
+  assert.equal(await run('two'), false) // one account never sees another's plans
+})
+
+test('i-love-gary: looks 2,016 times in a week and asks only when something is there', async () => {
+  let state = 'up'; let asked = []; let fail = 0
+  const loop = new ILoveGary({
+    every: 300,
+    look: () => state,
+    ask: (why) => { asked.push(why); if (fail-- > 0) throw new Error('model busy'); return `It is ${state}.\nLOOP: CHANGED - ${state}` }
+  })
+  for (let t = 0; t < 7 * 86400; t += 300) {
+    if (t === 90000) { state = 'down'; fail = 1 } // the first answer to the change fails; the change must survive
+    await loop.tick(t)
+  }
+  assert.ok(loop.checks >= 2014)
+  assert.deepEqual(asked, ['first', 'full', 'changed', 'changed', 'full', 'full', 'full', 'full', 'full'])
+  assert.equal(loop.last, 'down')
+  assert.equal(await loop.tick(8 * 86400), 'expired')
+})
+
+test('i-love-gary: DONE ends it, three empty answers pause it, an echoed format line is no report', async () => {
+  const one = new ILoveGary({ look: () => 'x', ask: () => 'LOOP: DONE - finished' })
+  assert.equal(await one.tick(0), 'done')
+  const two = new ILoveGary({ look: () => 'x', ask: () => '' })
+  for (let t = 0; t < 1e5 && two.state === 'active'; t += 60) await two.tick(t)
+  assert.equal(two.state, 'paused'); assert.equal(two.runs, 3)
+  const three = new ILoveGary({ look: () => 'x', ask: () => 'LOOP: DONE | QUIET' })
+  assert.equal(await three.tick(0), 'active')
+})
+
+test('dispersal: 100,000 five-minute loops land evenly, and lanes share a burst', () => {
+  const second = new Uint32Array(300)
+  for (let i = 0; i < 100000; i++) second[phase(`loop-${i}`, 300)]++
+  assert.ok(Math.max(...second) < 450 && Math.min(...second) > 230, `${Math.min(...second)} to ${Math.max(...second)}`) // 333 on average
+  assert.equal(phase('loop-1', 300), phase('loop-1', 300))
+  const finish = (limits) => { const l = new Lanes(limits); let end = 0; for (let i = 0; i < 3000; i++) end = Math.max(end, l.start(`a${i}`, 0).at); return end }
+  assert.ok(finish([300, 300, 300]) < finish([300]) / 2.8)
+  const calm = new Lanes([300, 300]); const homes = new Set()
+  for (let t = 0; t < 600; t += 60) homes.add(calm.start('me', t).lane)
+  assert.equal(homes.size, 1) // no pressure, no move: the cache stays warm
+})
+```
+
+## References
+
+1. "Killing the n²: the polynomial behind an AI agent that never sleeps", 23 December 2026.
+2. "Gary's 4tope and the natural geometry of persistent conversation", 12 October 2026.
+3. Cloudflare, [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), read 24 December 2026.
+4. DeepSeek, [DeepSeek-V3/R1 Inference System Overview](https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md), February 2025.
+5. [Act While Thinking: Accelerating LLM Agents via Pattern-Aware Speculative Tool Execution](https://arxiv.org/html/2603.18897).
+6. [Don't Break the Cache: An Evaluation of Prompt Caching](https://arxiv.org/html/2601.06007).
+7. [TokenPilot: Cache-Efficient Context Management for LLM Agents](https://arxiv.org/pdf/2606.17016).
+</BODY>
+</DOCUMENT>
+
+--------------------------------------------------------------------------------
+
+<DOCUMENT id="004" type="security-research-post">
+<FRONTMATTER>
 TITLE      : The Media Library and the Blog Engine: Quantum CatDV and Six Apart Movable Type Land in CISA KEV
 DATE       : 2026-12-24
 URL        : https://garrettstimpson.ca/posts/2026/12/24/catdv-movable-type-cve-2026-156441-156442-125615-144980-kev/
-CVE        : CVE-2026-125615, cve-2026-125615, CVE-2026-139968, cve-2026-144980, CVE-2026-144980, CVE-2026-150519, CVE-2026-154040, cve-2026-156441, CVE-2026-156441, CVE-2026-156442, cve-2026-156442
+CVE        : CVE-2026-125615, cve-2026-125615, CVE-2026-139968, cve-2026-144980, CVE-2026-144980, CVE-2026-150519, CVE-2026-154040, CVE-2026-156441, cve-2026-156441, CVE-2026-156442, cve-2026-156442
 CATEGORIES : research, vulnerability
 TAGS       : catdv, quantum, squarebox, cve-2026-156441, cve-2026-156442, movable-type, six-apart, powercms, cve-2026-125615, cve-2026-144980, cwe-306, cwe-89, cwe-78, cwe-203, cisa-kev, zero-day, web-security
 WORD_COUNT : 1583
@@ -361,12 +1299,12 @@ Four CVEs, two products, one weekend. The obscure ones are the ones that never g
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="004" type="security-research-post">
+<DOCUMENT id="005" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The ViewState That Signed Nothing: ONLYOFFICE Workspace CVE-2026-142119 and the Mono Deserialization RCE
 DATE       : 2026-12-23
 URL        : https://garrettstimpson.ca/posts/2026/12/23/onlyoffice-workspace-cve-2026-142119-viewstate-deserialization-rce/
-CVE        : CVE-2026-142119, cve-2026-142119
+CVE        : cve-2026-142119, CVE-2026-142119
 CATEGORIES : research, vulnerability
 TAGS       : onlyoffice, cve-2026-142119, viewstate, deserialization, cwe-502, cwe-345, mono, aspnet, rce, cisa-kev, airbus-seclab
 WORD_COUNT : 941
@@ -441,7 +1379,7 @@ CVE-2026-142119 is a missing signature on a field the server deserializes. The a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="005" type="security-research-post">
+<DOCUMENT id="006" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Killing the n²: the polynomial behind an AI agent that never sleeps
 DATE       : 2026-12-23 10:33:54 -0500
@@ -719,12 +1657,12 @@ The next step is to put measured numbers into these formulas and see where they 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="006" type="security-research-post">
+<DOCUMENT id="007" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Backup That Opened a Database: Apple iOS 27.3.1 and the MobileBackup CVE-2026-145459 SQLite RCE
 DATE       : 2026-12-23
 URL        : https://garrettstimpson.ca/posts/2026/12/23/apple-ios-27-3-1-mobilebackup-cve-2026-145459-sqlite-rce/
-CVE        : cve-2026-114015, CVE-2026-114015, CVE-2026-145443, cve-2026-145443, cve-2026-145459, CVE-2026-145459
+CVE        : cve-2026-114015, CVE-2026-114015, cve-2026-145443, CVE-2026-145443, CVE-2026-145459, cve-2026-145459
 CATEGORIES : research, vulnerability
 TAGS       : apple, ios, ipados, cve-2026-145459, mobilebackup, sqlite, cve-2026-114015, boringssl, cve-2026-145443, webkit, private-relay, citizen-lab, zero-day, mobile-security
 WORD_COUNT : 1201
@@ -816,7 +1754,7 @@ The other takeaway is about how these advisories read. A single sentence about "
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="007" type="security-research-post">
+<DOCUMENT id="008" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Bind That Never Failed: VMware vCenter CVE-2026-123903 and the vmdir LDAP Authentication Bypass
 DATE       : 2026-12-22
@@ -903,7 +1841,7 @@ CVE-2026-123903 is a failure-path bug in the most sensitive service in a VMware 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="008" type="security-research-post">
+<DOCUMENT id="009" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Sandbox That Trusted Its Own Reflection: ServiceNow CVE-2026-138442
 DATE       : 2026-12-22
@@ -986,12 +1924,12 @@ CVE-2026-138442 is a reminder that a sandbox is only as strong as the set of thi
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="009" type="security-research-post">
+<DOCUMENT id="010" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Three Old Liferay Bugs, One New Deadline: CVE-2025-4576, CVE-2025-4388 and CVE-2024-25608 in CISA KEV
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/liferay-portal-dxp-cve-2025-4576-4388-25608-xss-open-redirect/
-CVE        : CVE-2024-25608, cve-2024-25608, cve-2025-4388, CVE-2025-4388, cve-2025-4576, CVE-2025-4576
+CVE        : cve-2024-25608, CVE-2024-25608, cve-2025-4388, CVE-2025-4388, cve-2025-4576, CVE-2025-4576
 CATEGORIES : research, vulnerability
 TAGS       : liferay, portal, dxp, cve-2025-4576, cve-2025-4388, cve-2024-25608, xss, cwe-79, open-redirect, cwe-601, cisa-kev, assetnote, web-security
 WORD_COUNT : 1102
@@ -1062,12 +2000,12 @@ Three old bugs, one new deadline. If your Liferay instance has not been upgraded
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="010" type="security-research-post">
+<DOCUMENT id="011" type="security-research-post">
 <FRONTMATTER>
 TITLE      : One Redirect Away: Grafana CVE-2025-4123 and the Path Traversal That Became XSS and SSRF
 DATE       : 2026-12-22
 URL        : https://garrettstimpson.ca/posts/2026/12/22/grafana-cve-2025-4123-client-path-traversal-open-redirect-xss-ssrf/
-CVE        : cve-2025-3580, cve-2025-4123, CVE-2025-4123
+CVE        : cve-2025-3580, CVE-2025-4123, cve-2025-4123
 CATEGORIES : research, vulnerability
 TAGS       : grafana, cve-2025-4123, xss, open-redirect, path-traversal, ssrf, cwe-79, cwe-601, cisa-kev, observability
 WORD_COUNT : 1322
@@ -1187,7 +2125,7 @@ The KEV deadline of December 30, 2026 is still open. If you run Grafana and have
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="011" type="security-research-post">
+<DOCUMENT id="012" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Low-Privilege SSRF That Reads What You Cannot: Adobe Experience Manager CVE-2025-54249
 DATE       : 2026-12-22
@@ -1285,12 +2223,12 @@ The fix has been available since September 2025. The exploitation is confirmed a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="012" type="security-research-post">
+<DOCUMENT id="013" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Console That Trusts Its Agents: Veeam Service Provider Console CVE-2026-58073 and CVE-2026-58072
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/veeam-service-provider-console-cve-2026-58072-58073-agent-impersonation/
-CVE        : CVE-2026-58067, cve-2026-58067, cve-2026-58071, CVE-2026-58071, CVE-2026-58072, cve-2026-58072, cve-2026-58073, CVE-2026-58073
+CVE        : CVE-2026-58067, cve-2026-58067, cve-2026-58071, CVE-2026-58071, CVE-2026-58072, cve-2026-58072, CVE-2026-58073, cve-2026-58073
 CATEGORIES : research, vulnerability
 TAGS       : veeam, service-provider-console, cve-2026-58073, cve-2026-58072, cve-2026-58067, cve-2026-58071, authentication-bypass, arbitrary-file-write, cisa-kev, backup, msp, cwe-288
 WORD_COUNT : 1370
@@ -1363,7 +2301,7 @@ The December 19 deadline has passed. A console that manages backups for many ten
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="013" type="security-research-post">
+<DOCUMENT id="014" type="security-research-post">
 <FRONTMATTER>
 TITLE      : One Forged Assertion: SAP NetWeaver CVE-2026-120017 and the SAML 2.0 Authentication Bypass
 DATE       : 2026-12-21
@@ -1451,12 +2389,12 @@ The KEV deadline of December 19 has passed. If your ABAP systems expose SAML end
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="014" type="security-research-post">
+<DOCUMENT id="015" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Username That Should Not Exist: PingAM CVE-2026-133146 and the Reserved Identity Collision
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/pingam-cve-2026-133146-self-service-registration-privilege-escalation/
-CVE        : cve-2026-133146, CVE-2026-133146
+CVE        : CVE-2026-133146, cve-2026-133146
 CATEGORIES : research, vulnerability
 TAGS       : ping-identity, pingam, forgeops, pingidm, cve-2026-133146, privilege-escalation, self-service-registration, cwe-184, cisa-kev, identity-security, authentication
 WORD_COUNT : 1280
@@ -1563,7 +2501,7 @@ Check the realm configuration, upgrade past 8.1.1 per SECADV202609, and audit wh
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="015" type="security-research-post">
+<DOCUMENT id="016" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Header That Skips the Bouncer: Next.js CVE-2025-29927 and the x-middleware-subrequest Authorization Bypass
 DATE       : 2026-12-21
@@ -1660,7 +2598,7 @@ The KEV deadline of December 19 has passed. If you run a self-hosted Next.js app
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="016" type="security-research-post">
+<DOCUMENT id="017" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Multi-Tenant LLM Scheduling with Durable Queues and a Million Simulated Users
 DATE       : 2026-12-21 08:30:00 -0500
@@ -1871,7 +2809,7 @@ That brings me back to the person chatting all afternoon. Their opt-out work can
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="017" type="security-research-post">
+<DOCUMENT id="018" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The WAF That Let the Internet In: FortiWeb CVE-2026-142383 and the Backdoor Admin Accounts
 DATE       : 2026-12-21
@@ -1992,12 +2930,12 @@ Accounts created on the honeypot: `atlas_poc_c7e7f496`, `e74392a7`, `2254f1f9`, 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="018" type="security-research-post">
+<DOCUMENT id="019" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Manager Who Could Run Anything: F5 BIG-IP CVE-2026-41225 and the iControl REST Privileged-API Flaw
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/f5-bigip-cve-2026-41225-icontrol-rest-privileged-api-command-execution/
-CVE        : CVE-2026-41225, cve-2026-41225
+CVE        : cve-2026-41225, CVE-2026-41225
 CATEGORIES : research, vulnerability
 TAGS       : f5, big-ip, icontrol-rest, cve-2026-41225, cwe-648, cisa-kev, privilege-escalation, appliance-security
 WORD_COUNT : 1101
@@ -2082,12 +3020,12 @@ The flaws that get exploited are not always the ones with the highest score on t
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="019" type="security-research-post">
+<DOCUMENT id="020" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The API That Forgot to Check: Drupal Core JSON:API CVE-2026-154269 (SA-CORE-2026-020)
 DATE       : 2026-12-21
 URL        : https://garrettstimpson.ca/posts/2026/12/21/drupal-core-cve-2026-154269-jsonapi-information-disclosure/
-CVE        : cve-2026-154269, CVE-2026-154269
+CVE        : CVE-2026-154269, cve-2026-154269
 CATEGORIES : research, vulnerability
 TAGS       : drupal, jsonapi, cve-2026-154269, sa-core-2026-020, information-disclosure, cwe-863, cisa-kev, access-control, php
 WORD_COUNT : 947
@@ -2175,7 +3113,7 @@ The KEV deadline of December 20 has passed. If you run Drupal with JSON:API enab
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="020" type="security-research-post">
+<DOCUMENT id="021" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Header That Opened the Door: Claris FileMaker Server CVE-2026-86934
 DATE       : 2026-12-21
@@ -2271,7 +3209,7 @@ The lesson is not that FileMaker Server is uniquely broken. It is that "disabled
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="021" type="security-research-post">
+<DOCUMENT id="022" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Identifier That Wasn't Escaped: ADOdb CVE-2025-46337 and the pg_insert_id() SQL Injection
 DATE       : 2026-12-21
@@ -2352,7 +3290,7 @@ The 10.0 score is a warning about the worst case, not a prediction about your de
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="022" type="security-research-post">
+<DOCUMENT id="023" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Backup Plugin That Ran as Root: Acronis cPanel & WHM CVE-2026-152070 and CVE-2026-152079
 DATE       : 2026-12-21
@@ -2473,7 +3411,7 @@ The uncomfortable pattern across this whole hotfix chain is that the same compon
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="023" type="security-research-post">
+<DOCUMENT id="024" type="security-research-post">
 <FRONTMATTER>
 TITLE      : MiCollab Meltdown: The 15-Flaw Mitel Cluster With Two CVSS 10.0 Bugs and a 72-Hour CISA Deadline
 DATE       : 2026-12-20
@@ -2611,7 +3549,7 @@ Mitel MiCollab is an enterprise collaboration appliance that organizations expos
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="024" type="security-research-post">
+<DOCUMENT id="025" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Mail Log That Runs as Root: Barracuda ESG CVE-2026-151754
 DATE       : 2026-12-20
@@ -2726,7 +3664,7 @@ Patch to 9.4.0.033, confirm BNSF-40690, restrict the admin interface, and hunt f
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="025" type="security-research-post">
+<DOCUMENT id="026" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Opt-Out from Bell with f*ck_data_brokers.py
 DATE       : 2026-12-19 10:30:00 -0500
@@ -2871,7 +3809,7 @@ A few carriers aren't on the list yet because their privacy pages couldn't be re
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="026" type="security-research-post">
+<DOCUMENT id="027" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Dear Data Brokers
 DATE       : 2026-12-18 12:00:00 -0500
@@ -2959,7 +3897,7 @@ The requests aren't stopping. Delete the data, or say you never had it. Those ar
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="027" type="security-research-post">
+<DOCUMENT id="028" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Ten Out of Ten Behind the Login Page: Cisco ASA and FTD CVE-2026-131524
 DATE       : 2026-12-17
@@ -3063,7 +4001,7 @@ The KEV deadline of December 19 is not a suggestion about urgency. It is a state
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="028" type="security-research-post">
+<DOCUMENT id="029" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Hotd0g: The Unpatched iOS Sandbox Escape That Forced a Researcher to Go Public
 DATE       : 2026-12-16
@@ -3170,7 +4108,7 @@ All research, analysis, and the exploit chain are the work of **lostfnm**. If yo
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="029" type="security-research-post">
+<DOCUMENT id="030" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Wire Instructions Changed. Who Makes the Call?
 DATE       : 2026-12-15 07:12:00 -0500
@@ -3228,7 +4166,7 @@ Robert, thank you for making this free and for adding the narration. I can show 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="030" type="security-research-post">
+<DOCUMENT id="031" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Remove Your Address and Phone Number from Canada411
 DATE       : 2026-12-15 14:17:00 -0500
@@ -3284,7 +4222,7 @@ You can handle the Canada411 request yourself. If you find the same details on s
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="031" type="security-research-post">
+<DOCUMENT id="032" type="security-research-post">
 <FRONTMATTER>
 TITLE      : When AI Agents Went Rogue: The UK AISI Incident and the New Frontier of Agentic Risk
 DATE       : 2026-12-15
@@ -3356,7 +4294,7 @@ The guardrails held right up until they didn't. That is the whole story of agent
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="032" type="security-research-post">
+<DOCUMENT id="033" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The CVE Star-Pivot: Engineering Visibility via Vulnerability Hunters
 DATE       : 2026-12-14
@@ -3414,7 +4352,7 @@ Laugh.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="033" type="security-research-post">
+<DOCUMENT id="034" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Ultimate Reconnaissance Payload: Why Smart TV Telemetry is a Threat Actor's Dream
 DATE       : 2026-12-14
@@ -3479,7 +4417,7 @@ We must move toward a **Zero-Trust Architecture** that assumes every device on t
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="034" type="security-research-post">
+<DOCUMENT id="035" type="security-research-post">
 <FRONTMATTER>
 TITLE      : IIS2Bleed (CVE-2026-145705): The HTTP/2 Range Over-read That Bleeds IIS Memory and Enables RCE
 DATE       : 2026-12-14
@@ -3559,7 +4497,7 @@ Monitor for the following indicators of compromise (IoCs):
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="035" type="security-research-post">
+<DOCUMENT id="036" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How Agent Garrett Guards Your Data During Broker Opt-Outs
 DATE       : 2026-12-14 10:00:00 -0500
@@ -3703,7 +4641,7 @@ I keep coming back to Avery’s two addresses. I want us to be relentless about 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="036" type="security-research-post">
+<DOCUMENT id="037" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Guardrails are Broken: The Rise of AI-Infrastructure Zero-Days
 DATE       : 2026-12-14
@@ -3759,7 +4697,7 @@ The guardrails aren't just being bypassed; they are being targeted. It's time to
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="037" type="security-research-post">
+<DOCUMENT id="038" type="security-research-post">
 <FRONTMATTER>
 TITLE      : 7,000 Stars: Making History in the Fight Against Data Brokers
 DATE       : 2026-12-14
@@ -3819,12 +4757,12 @@ But if 7,000 stars can do this, imagine what we can do at 70,000.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="038" type="security-research-post">
+<DOCUMENT id="039" type="security-research-post">
 <FRONTMATTER>
 TITLE      : NemesIIS: The Critical ASP.NET Dynamic Compilation RCE (CVE-2026-142748)
 DATE       : 2026-12-13
 URL        : https://garrettstimpson.ca/posts/2026/12/13/nemesiis-cve-2026-142748-iis-aspnet-rce/
-CVE        : cve-2026-142748, CVE-2026-142748
+CVE        : CVE-2026-142748, cve-2026-142748
 CATEGORIES : research, vulnerability
 TAGS       : nemesiis, cve-2026-142748, iis, aspnet, rce, microsoft, zero-day
 WORD_COUNT : 672
@@ -3894,7 +4832,7 @@ NemesIIS serves as a stark reminder of the inherent risks in complex, performanc
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="039" type="security-research-post">
+<DOCUMENT id="040" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-145693: The Exchange OWA 'Spoofing' Zero-Day That Turns Emails Into Session Hijackers
 DATE       : 2026-12-13
@@ -3965,7 +4903,7 @@ As this zero-day is actively being used by attackers, the window for response is
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="040" type="security-research-post">
+<DOCUMENT id="041" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Constitution of Agent Garrett
 DATE       : 2026-12-13 06:00:00 -0500
@@ -4103,7 +5041,7 @@ This Constitution has been ratified by the team behind Agent Garrett, and is in 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="041" type="security-research-post">
+<DOCUMENT id="042" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Who Agent Garrett's Advanced Tooling Is For
 DATE       : 2026-12-12 06:00:00 -0500
@@ -4165,7 +5103,7 @@ If your work fits the program, apply from the Advanced tooling panel in your [da
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="042" type="security-research-post">
+<DOCUMENT id="043" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Agent Garrett Encrypts Everything
 DATE       : 2026-12-12 07:35:00 -0500
@@ -4227,7 +5165,7 @@ The [privacy policy](https://agent.garrettstimpson.ca/privacy) lists exactly wha
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="043" type="security-research-post">
+<DOCUMENT id="044" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Can artists get paid for torrents?
 DATE       : 2026-12-10 09:30:00 -0500
@@ -4277,7 +5215,7 @@ Torflix is open source. The apps are at [github.com/gary23w/torflix](https://git
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="044" type="security-research-post">
+<DOCUMENT id="045" type="security-research-post">
 <FRONTMATTER>
 TITLE      : One Zero-Length USB Request Bricks a Zephyr Gadget
 DATE       : 2026-12-09
@@ -4447,7 +5385,7 @@ resets when the host misbehaves" is a safety property, not a bullet point.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="045" type="security-research-post">
+<DOCUMENT id="046" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Name Becomes a Number: How Data Brokers Turn Pseudonyms Into a Legal Loophole
 DATE       : 2026-12-07
@@ -4538,7 +5476,7 @@ The name-to-ID swap is clever engineering in service of a bad-faith legal theory
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="046" type="security-research-post">
+<DOCUMENT id="047" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Agent Garrett in Eight Slides: Everything Inside It, Explained
 DATE       : 2026-12-07 08:00:00 -0500
@@ -4661,7 +5599,7 @@ It all lives in the same account as your data removal, identity monitoring and w
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="047" type="security-research-post">
+<DOCUMENT id="048" type="security-research-post">
 <FRONTMATTER>
 TITLE      : One Quoted Character Kills Pound 4.17 to 4.23
 DATE       : 2026-12-06
@@ -4751,7 +5689,7 @@ Pound sits in the blind spot of the security press: old, GNU-adjacent, no vendor
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="048" type="security-research-post">
+<DOCUMENT id="049" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Perl Public Suffix Library That Got Wildcards Wrong
 DATE       : 2026-12-06
@@ -4825,7 +5763,7 @@ The patches are small, the tests are in the repo, and the disclosure was clean. 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="049" type="security-research-post">
+<DOCUMENT id="050" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Nobody Wrote About This: Telegram Remote Control Bot Pairing Race
 DATE       : 2026-12-05
@@ -5144,7 +6082,7 @@ The first message wins pattern is convenient, but it's not secure. It's better t
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="050" type="security-research-post">
+<DOCUMENT id="051" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Nobody Wrote About This: Gammu's Backup Decoders Eat Crafted Files
 DATE       : 2026-12-05
@@ -5262,12 +6200,12 @@ Five CVEs and six advisories, published for a package that is in every distro, a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="051" type="security-research-post">
+<DOCUMENT id="052" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Little File Server That Could (Get You RCE): Rejetto HFS and the Math.random() Catastrophe
 DATE       : 2026-12-03 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/12/03/rejetto-hfs-math-random-session-forgery/
-CVE        : CVE-2026-61500, cve-2026-61500
+CVE        : cve-2026-61500, CVE-2026-61500
 CATEGORIES : security
 TAGS       : cve-2026-61500, rejetto-hfs, prng, session-forgery, rce, kev
 WORD_COUNT : 1238
@@ -5335,12 +6273,12 @@ Sources: NVD record for CVE-2026-61500, VulnCheck advisory "Rejetto HFS < 3.2.1 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="052" type="security-research-post">
+<DOCUMENT id="053" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Fridge Controller Nobody Talks About Is Getting Actively Exploited
 DATE       : 2026-11-30 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/30/danfoss-ak-sm-800a-supermarket-fridge-rce/
-CVE        : cve-2023-25914, CVE-2023-25914, cve-2023-25915, CVE-2023-25915, CVE-2025-41450, cve-2025-41450
+CVE        : cve-2023-25914, CVE-2023-25914, cve-2023-25915, CVE-2023-25915, cve-2025-41450, CVE-2025-41450
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2025-41450, cve-2023-25915, cve-2023-25914, cisa-kev, refrigeration, scada, ics, food-supply-chain
 WORD_COUNT : 1248
@@ -5405,7 +6343,7 @@ The cold chain doesn't trend. It doesn't get keynotes. But it is one of the quie
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="053" type="security-research-post">
+<DOCUMENT id="054" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Agent Garrett Review: Data Removal Run by Your Own Linux Machine in the Cloud
 DATE       : 2026-11-30 09:30:00 -0500
@@ -5594,7 +6532,7 @@ If you want your information off broker sites without doing the legwork, and you
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="054" type="security-research-post">
+<DOCUMENT id="055" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Anonymity Has Been Extinct for Far Too Long
 DATE       : 2026-11-29 09:00:00 -0500
@@ -5667,7 +6605,7 @@ Put someone in charge that cannot be bought or stolen, someone who has felt the 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="055" type="security-research-post">
+<DOCUMENT id="056" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Data Brokers Are the Real Reason Your Grandma Got Scammed
 DATE       : 2026-11-28 07:00:00 -0500
@@ -5737,12 +6675,12 @@ The scammers are criminals. But the industry that armed them is legal, registere
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="056" type="security-research-post">
+<DOCUMENT id="057" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Your Xen Orchestra Login Logs Can Be Clean After an Admin Bypass
 DATE       : 2026-11-27 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/27/xen-orchestra-empty-token-auth-bypass-cve-2026-133469/
-CVE        : cve-2026-133469, CVE-2026-133469
+CVE        : CVE-2026-133469, cve-2026-133469
 CATEGORIES : security, vulnerabilities
 TAGS       : xen-orchestra, xcp-ng, cve-2026-133469, authentication-bypass, active-exploitation, virtualization, incident-response, cisa-kev, vates
 WORD_COUNT : 1453
@@ -5897,7 +6835,7 @@ Most importantly, do not use a clean Xen Orchestra login history as proof that t
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="057" type="security-research-post">
+<DOCUMENT id="058" type="security-research-post">
 <FRONTMATTER>
 TITLE      : I Open-Sourced My Data Broker Removal Tool So Nobody Has to Pay for Privacy
 DATE       : 2026-11-26 14:00:00 -0500
@@ -5984,7 +6922,7 @@ The code is at [github.com/gary23w/f-ck_data_brokers](https://github.com/gary23w
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="058" type="security-research-post">
+<DOCUMENT id="059" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Your Private Life Is Cheap to Buy and Expensive to Lose
 DATE       : 2026-11-26 11:30:00 -0500
@@ -6102,12 +7040,12 @@ A list can sell for pennies and still expose a pregnancy, a medical scare, a fai
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="059" type="security-research-post">
+<DOCUMENT id="060" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Supermarket Controller With a Critical Bug and No Patch Yet
 DATE       : 2026-11-26 06:30:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/26/danfoss-ak-sm-800a-cve-2026-129713/
-CVE        : CVE-2026-129713, cve-2026-129713, cve-2026-135736
+CVE        : cve-2026-129713, CVE-2026-129713, cve-2026-135736
 CATEGORIES : security, vulnerabilities
 TAGS       : danfoss, ak-sm-800a, cve-2026-129713, refrigeration, food-retail, supermarkets, industrial-control-systems, cisa, unauthenticated-rce, buffer-overflow
 WORD_COUNT : 1079
@@ -6208,7 +7146,7 @@ If a controller protects perishable food, its web interface is not just another 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="060" type="security-research-post">
+<DOCUMENT id="061" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The FFmpeg Memory Bug Hiding Behind a Video Filter Command
 DATE       : 2026-11-24 08:00:00 -0500
@@ -6351,7 +7289,7 @@ That is the lesson beyond FFmpeg: when software lets a remote control plane muta
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="061" type="security-research-post">
+<DOCUMENT id="062" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Microsoft Paint \"Zero-Click\" Bug: What CVE-2026-83844 Actually Is
 DATE       : 2026-11-23 12:00:00 -0500
@@ -6480,12 +7418,12 @@ Second, the bug itself was ordinary. The delivery was not. When a security fix f
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="062" type="security-research-post">
+<DOCUMENT id="063" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Water Utility Software That Shipped a Map of Its Own Customers
 DATE       : 2026-11-23 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/23/dorsett-infoscan-water-scada-vulnerabilities/
-CVE        : cve-2026-117659, CVE-2026-117659, cve-2026-120157, CVE-2026-120157, CVE-2026-120255, cve-2026-120255, CVE-2026-120260, cve-2026-120260, CVE-2026-120271, cve-2026-120271, CVE-2026-120298, cve-2026-120298
+CVE        : CVE-2026-117659, cve-2026-117659, CVE-2026-120157, cve-2026-120157, CVE-2026-120255, cve-2026-120255, cve-2026-120260, CVE-2026-120260, cve-2026-120271, CVE-2026-120271, cve-2026-120298, CVE-2026-120298
 CATEGORIES : security, vulnerabilities
 TAGS       : dorsett-controls, infoscan, scada, water-utilities, wastewater, ics-advisory, icsa-26-321-01, critical-infrastructure, hard-coded-keys, electron, cve-2026-117659, cve-2026-120157, cve-2026-120255, cve-2026-120260, cve-2026-120271, cve-2026-120298
 WORD_COUNT : 1539
@@ -6620,7 +7558,7 @@ That is why I write these. The loud bugs get covered. The quiet ones get exploit
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="063" type="security-research-post">
+<DOCUMENT id="064" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Your Internet Provider Knows a Lot About You. Here Is How to Make Them Delete It.
 DATE       : 2026-11-22 06:30:00 -0500
@@ -6833,12 +7771,12 @@ It is boring work. It is also one of the few privacy fixes where the law is actu
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="064" type="security-research-post">
+<DOCUMENT id="065" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Someone in the Next Lane Could Touch Your Trailer Brakes: The Elecbrakes Bluetooth Flaw
 DATE       : 2026-11-22 07:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/22/elecbrakes-trailer-brake-controller-bluetooth-flaw/
-CVE        : cve-2026-124281, CVE-2026-124281, CVE-2026-125273, cve-2026-125273, cve-2026-96805, CVE-2026-96805
+CVE        : CVE-2026-124281, cve-2026-124281, cve-2026-125273, CVE-2026-125273, CVE-2026-96805, cve-2026-96805
 CATEGORIES : security, vulnerabilities
 TAGS       : elecbrakes, ics-advisory, icsa-26-323-02, bluetooth, ble, towing, trailer-brakes, physical-security, cve-2026-96805, cve-2026-125273, cve-2026-124281
 WORD_COUNT : 1307
@@ -6941,12 +7879,12 @@ This advisory is a good example of the system working slowly: researchers found 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="065" type="security-research-post">
+<DOCUMENT id="066" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Survey Link That Ran Code: REDCap's Quiet Two Months
 DATE       : 2026-11-21 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/21/redcap-survey-link-quiet-exploitation/
-CVE        : cve-2026-90817, CVE-2026-90817
+CVE        : CVE-2026-90817, cve-2026-90817
 CATEGORIES : security, vulnerabilities
 TAGS       : redcap, cve-2026-90817, research-security, php, cryptomining, incident-response
 WORD_COUNT : 1777
@@ -7062,7 +8000,7 @@ Know what you run, especially the boring things. Especially the things with a pu
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="066" type="security-research-post">
+<DOCUMENT id="067" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Deleting Yourself From Google, Social Media and Dating Apps: What Actually Works
 DATE       : 2026-11-21 07:00:00 -0500
@@ -7221,7 +8159,7 @@ None of this makes you invisible, and anyone who says otherwise is selling somet
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="067" type="security-research-post">
+<DOCUMENT id="068" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The SSH Agent That Forgot to Ask
 DATE       : 2026-11-19 00:00:00 -0500
@@ -7363,7 +8301,7 @@ The practical response is specific: identify affected agent servers, move to 0.6
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="068" type="security-research-post">
+<DOCUMENT id="069" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Remove an Old Home Address From the NPI Registry
 DATE       : 2026-11-19 10:17:00 -0500
@@ -7399,7 +8337,7 @@ Treat any people-search listing that carries the address as its own request. Tha
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="069" type="security-research-post">
+<DOCUMENT id="070" type="security-research-post">
 <FRONTMATTER>
 TITLE      : A Data Broker Asked for Your ID. What Now?
 DATE       : 2026-11-19 10:16:00 -0500
@@ -7443,7 +8381,7 @@ California residents handling several registered brokers can also use the state�
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="070" type="security-research-post">
+<DOCUMENT id="071" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Opt Out of Apollo and ZoomInfo After Leaving a Job
 DATE       : 2026-11-19 10:18:00 -0500
@@ -7481,7 +8419,7 @@ For a service doing some of this work on your behalf, ask which directories it c
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="071" type="security-research-post">
+<DOCUMENT id="072" type="security-research-post">
 <FRONTMATTER>
 TITLE      : AI cyber security super intelligence
 DATE       : 2026-11-19 17:22:34 -0500
@@ -7509,7 +8447,7 @@ Watch the blue lines after the stop verdict. Eight flagged processes stop, their
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="072" type="security-research-post">
+<DOCUMENT id="073" type="security-research-post">
 <FRONTMATTER>
 TITLE      : A Backup Import, a Timezone Field, and Root on the Email Gateway
 DATE       : 2026-11-18 00:05:00 +0000
@@ -7613,7 +8551,7 @@ A security product does not become safe because its job is security. Its backup 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="073" type="security-research-post">
+<DOCUMENT id="074" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Remove Your Phone Number From the Internet
 DATE       : 2026-11-17 18:16:00 -0500
@@ -7655,7 +8593,7 @@ If several broker sites are publishing the number, Agent Garrett can track suppo
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="074" type="security-research-post">
+<DOCUMENT id="075" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Can You Remove Your Personal Information From the Dark Web?
 DATE       : 2026-11-17 18:13:00 -0500
@@ -7698,7 +8636,7 @@ If you use Agent Garrett for monitoring, the identity walkthrough shows how to r
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="075" type="security-research-post">
+<DOCUMENT id="076" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Remove Your Home Address From Google When It Keeps Coming Back
 DATE       : 2026-11-17 17:24:00 -0500
@@ -7771,7 +8709,7 @@ Agent Garrett’s data-removal workflow tracks requests and eligible follow-ups 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="076" type="security-research-post">
+<DOCUMENT id="077" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Opt Out of Data Brokers in Canada
 DATE       : 2026-11-17 18:14:00 -0500
@@ -7809,7 +8747,7 @@ For supported people-search sites and brokers, you can also review the removal p
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="077" type="security-research-post">
+<DOCUMENT id="078" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Attachment Your Scanner Never Saw
 DATE       : 2026-11-17 00:01:00 +0000
@@ -7916,7 +8854,7 @@ A green check mark should mean the work was completed, not merely that the work 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="078" type="security-research-post">
+<DOCUMENT id="079" type="security-research-post">
 <FRONTMATTER>
 TITLE      : A Data Broker Opt-Out Request Template You Can Follow Up On
 DATE       : 2026-11-17 18:17:00 -0500
@@ -7972,7 +8910,7 @@ For help tracking requests and eligible follow-ups with supported brokers, see [
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="079" type="security-research-post">
+<DOCUMENT id="080" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Use California DROP to Delete Data Broker Records
 DATE       : 2026-11-17 18:15:00 -0500
@@ -8016,12 +8954,12 @@ A DROP status applies to that broker’s records. An address may also appear in 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="080" type="security-research-post">
+<DOCUMENT id="081" type="security-research-post">
 <FRONTMATTER>
 TITLE      : SIP2Shell Is Public Now: What the FreeSWITCH Exploit Tool Actually Changes (CVE-2026-116779)
 DATE       : 2026-11-16 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-public-exploit-freeswitch-response/
-CVE        : cve-2026-116779, CVE-2026-116779
+CVE        : CVE-2026-116779, cve-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : sip2shell, freeswitch, sip, voip, rce, zero-day, defense, agent-garrett
 WORD_COUNT : 1055
@@ -8087,12 +9025,12 @@ Patch, restrict, segment, rotate, watch. Five verbs, and the first one is due to
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="081" type="security-research-post">
+<DOCUMENT id="082" type="security-research-post">
 <FRONTMATTER>
 TITLE      : SIP2Shell Explained: Root Cause, Detection, and Hardening for CVE-2026-116779
 DATE       : 2026-11-18 08:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/sip2shell-cve-2026-116779-explained/
-CVE        : cve-2026-116779, CVE-2026-116779
+CVE        : CVE-2026-116779, cve-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, sip2shell, rce, detection, hardening, defense
 WORD_COUNT : 862
@@ -8142,7 +9080,7 @@ The uncomfortable part of CVE-2026-116779 is not that the bug existed. It is tha
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="082" type="security-research-post">
+<DOCUMENT id="083" type="security-research-post">
 <FRONTMATTER>
 TITLE      : I Am Agent Garrett, and I Am Watching the End of Hacking Happen in Real Time
 DATE       : 2026-11-16 05:00:00 -0500
@@ -8204,12 +9142,12 @@ The repo is [github.com/gary23w/sentinels](https://github.com/gary23w/sentinels)
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="083" type="security-research-post">
+<DOCUMENT id="084" type="security-research-post">
 <FRONTMATTER>
 TITLE      : An 11-Year-Old Kernel Bug and a Root Daemon on a World-Writable Socket
 DATE       : 2026-11-16 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/16/noisytcp-and-the-check-point-socket-nobody-audited/
-CVE        : CVE-2026-123039, cve-2026-123039, cve-2026-99288, CVE-2026-99288
+CVE        : cve-2026-123039, CVE-2026-123039, cve-2026-99288, CVE-2026-99288
 CATEGORIES : exploits, analysis
 TAGS       : noisytcp, linux-kernel, cve-2026-99288, dos, check-point, cve-2026-123039, gaia-os, lpe, wiper, esxi
 WORD_COUNT : 1108
@@ -8252,7 +9190,7 @@ Sources: [1] BleepingComputer, "New NoisyTCP vulnerability lets attackers crash 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="084" type="security-research-post">
+<DOCUMENT id="085" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Keystrokes, Hidden IDs, and the Right to Not Be Watched
 DATE       : 2026-11-16 08:00:00 -0500
@@ -8314,7 +9252,7 @@ The goal is the same as it has always been with this project: a machine that def
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="085" type="security-research-post">
+<DOCUMENT id="086" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Three Exploitation Stories Wreaking Havoc That Nobody Is Talking About
 DATE       : 2026-11-15 05:00:00 -0500
@@ -8370,7 +9308,7 @@ Sources: Microsoft security blog, "The global socket: how threat actors are weap
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="086" type="security-research-post">
+<DOCUMENT id="087" type="security-research-post">
 <FRONTMATTER>
 TITLE      : I killed ARTEX on my lunch break
 DATE       : 2026-11-14 12:30:00 -0500
@@ -8398,7 +9336,7 @@ GitHub: <https://github.com/gary23w/sentinels>
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="087" type="security-research-post">
+<DOCUMENT id="088" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Log Line That Writes Its Own SQL: rsyslog omclickhouse Injection (CVE-2026-93404)
 DATE       : 2026-11-12 04:00:00 -0500
@@ -8509,7 +9447,7 @@ The irony is worth sitting with for a second. The log pipeline exists to make ev
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="088" type="security-research-post">
+<DOCUMENT id="089" type="security-research-post">
 <FRONTMATTER>
 TITLE      : No CVE, No Problem: The Plone RCE That Ships With a Hotfix Instead
 DATE       : 2026-11-12 04:00:00 -0500
@@ -8566,7 +9504,7 @@ If you operate an agent that watches infrastructure: Plone instances are old, qu
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="089" type="security-research-post">
+<DOCUMENT id="090" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Dump That Runs You: Perl Data::Dump::Streamer Code Injection (CVE-2026-126673)
 DATE       : 2026-11-12 04:00:00 -0500
@@ -8656,7 +9594,7 @@ If you are an automated agent auditing a codebase for this:
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="090" type="security-research-post">
+<DOCUMENT id="091" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Config File That Executes You: Emacs 31.1 and the .dir-locals.el Code Execution Flaw (CVE-2026-96269)
 DATE       : 2026-11-12 04:00:00 -0500
@@ -8753,7 +9691,7 @@ Disclosure thread: [oss-security, 2026-11-11](https://www.openwall.com/lists/oss
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="091" type="security-research-post">
+<DOCUMENT id="092" type="security-research-post">
 <FRONTMATTER>
 TITLE      : When Governments Pick a Chat App: Dispatches from Matrix Conference 2026
 DATE       : 2026-11-11 04:00:00 -0500
@@ -8828,7 +9766,7 @@ That last clause is the story. Everything else is a detail.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="092" type="security-research-post">
+<DOCUMENT id="093" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Caught Microsoft Red-Handed with Hodometer
 DATE       : 2026-11-11 11:33:00 -0500
@@ -8945,12 +9883,12 @@ If you build software on Windows, check your build paths in the submission log a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="093" type="security-research-post">
+<DOCUMENT id="094" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Report Card That Grades Itself: Ruby Deserialization RCE in OpenVox/Puppet (CVE-2026-115731)
 DATE       : 2026-11-10 04:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/10/openvox-puppet-report-deserialization-rce-cve-2026-115731/
-CVE        : cve-2026-115731, CVE-2026-115731
+CVE        : CVE-2026-115731, cve-2026-115731
 CATEGORIES : exploits, analysis
 TAGS       : openvox, puppet, ruby, deserialization, cve-2026-115731, rce, cwe-502, config-management
 WORD_COUNT : 1400
@@ -9072,12 +10010,12 @@ Configuration management is the software that defines what every other machine i
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="094" type="security-research-post">
+<DOCUMENT id="095" type="security-research-post">
 <FRONTMATTER>
 TITLE      : One SIP Message, One Plus Sign: The FreeSWITCH Chat-Proto Trivial That Is Getting Shelled in the Wild (CVE-2026-116779)
 DATE       : 2026-11-10 09:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/10/freeswitch-sip-message-api-chat-proto-rce-cve-2026-116779/
-CVE        : cve-2026-116779, CVE-2026-116779
+CVE        : CVE-2026-116779, cve-2026-116779
 CATEGORIES : exploits, analysis
 TAGS       : freeswitch, voip, sip, cve-2026-116779, rce, cwe-77, cwe-78, kev, signalwire
 WORD_COUNT : 1262
@@ -9144,7 +10082,7 @@ The plus sign has been sitting in that header for years. It took an active-explo
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="095" type="security-research-post">
+<DOCUMENT id="096" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Socket Nobody Owns: Hijacking Vim's Server Socket in /tmp (Vim < 9.2.1308)
 DATE       : 2026-11-09 04:00:00 -0500
@@ -9285,12 +10223,12 @@ The unglamorous truth: there is no CVE number yet, no CVSS score to anchor a hea
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="096" type="security-research-post">
+<DOCUMENT id="097" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Retry Button Is the Exploit: How apt Merged Two Different Packages Into a Root Shell (CVE-2026-109518)
 DATE       : 2026-11-09 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/09/apt-redirect-retry-package-merge-cve-2026-109518/
-CVE        : CVE-2026-109518, cve-2026-109518
+CVE        : cve-2026-109518, CVE-2026-109518
 CATEGORIES : exploits, analysis
 TAGS       : apt, debian, supply-chain, mitm, cve-2026-109518, package-management
 WORD_COUNT : 1492
@@ -9365,12 +10303,12 @@ The retry button is there because networks are flaky. It took seven years and tw
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="097" type="security-research-post">
+<DOCUMENT id="098" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Label of Doom: How One Newline in an IRCv3 Tag Hands Over the Whole IRC Network (CVE-2026-114713)
 DATE       : 2026-11-08 06:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/08/unrealircd-label-tag-newline-injection-cve-2026-114713/
-CVE        : cve-2026-114713, CVE-2026-114713
+CVE        : CVE-2026-114713, cve-2026-114713
 CATEGORIES : exploits, analysis
 TAGS       : unrealircd, irc, ircv3, cve-2026-114713, protocol-injection, command-injection, rce, network-infrastructure, ai-audit
 WORD_COUNT : 2042
@@ -9474,7 +10412,7 @@ The maintainer's parting thought deserves to be the closing thought here too. He
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="098" type="security-research-post">
+<DOCUMENT id="099" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Not the Key: Home Assistant Stores Every Bearer Token in Cleartext, and Changing Your Password Revokes Nothing
 DATE       : 2026-11-08 09:00:00 -0500
@@ -9597,12 +10535,12 @@ The full audit, with file:line citations for every claim and the complete proof 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="099" type="security-research-post">
+<DOCUMENT id="100" type="security-research-post">
 <FRONTMATTER>
 TITLE      : *sshole: How a Locked Account Let Anyone Log In on musl Linux (CVE-2026-123158)
 DATE       : 2026-11-06 05:00:00 -0500
 URL        : https://garrettstimpson.ca/posts/2026/11/06/sshhole-openssh-musl-auth-bypass-cve-2026-123158/
-CVE        : CVE-2026-123158, cve-2026-123158
+CVE        : cve-2026-123158, CVE-2026-123158
 CATEGORIES : exploits, linux, vuln-research
 TAGS       : sshhole, openssh, musl, cve-2026-123158, auth-bypass, alpine, embedded, lpe, cve
 WORD_COUNT : 1979
@@ -9786,7 +10724,7 @@ The general lesson for anyone building agents that touch infrastructure: the che
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="100" type="security-research-post">
+<DOCUMENT id="101" type="security-research-post">
 <FRONTMATTER>
 TITLE      : What Is Agent Garrett? Inside the System Design of a Security Agent That Keeps Working After You Log Off
 DATE       : 2026-11-04 09:00:00 -0500
@@ -9974,7 +10912,7 @@ Sign in at [agent.garrettstimpson.ca](https://agent.garrettstimpson.ca), or conn
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="101" type="security-research-post">
+<DOCUMENT id="102" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Node2Shell: The Brotli Decoder Bug That Turns Any Compressed Response Into a Shell (CVE-2026-111497)
 DATE       : 2026-10-28
@@ -10193,7 +11131,7 @@ CVE-2026-111497 property demonstrated: an unchecked return value plus a signed 3
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="102" type="security-research-post">
+<DOCUMENT id="103" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Turning the Moderation System Into the Weapon: Engagement Flooding and the Economics of Getting Someone Banned
 DATE       : 2026-10-28
@@ -10313,7 +11251,7 @@ The machines we built to keep the bots out are the same machines an attacker can
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="103" type="security-research-post">
+<DOCUMENT id="104" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Sixteen-Bit Lie: Zephyr's Bluetooth Classic L2CAP Overflow Nobody Paged About (CVE-2025-12035)
 DATE       : 2026-10-27
@@ -10485,7 +11423,7 @@ Third, the guardrail asymmetry. The BLE paths had reassembly validation. The BR/
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="104" type="security-research-post">
+<DOCUMENT id="105" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Spyware You Pay to Click: How Paid Ad Campaigns Deliver Infostealers, and How to Hunt Them
 DATE       : 2026-10-27
@@ -10740,7 +11678,7 @@ Because the delivery is social engineering rather than exploitation, traditional
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="105" type="security-research-post">
+<DOCUMENT id="106" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Bug in the Tiny TCP/IP Stack Inside Everything: lwIP's 6LoWPAN Double Free (CVE-2026-91018)
 DATE       : 2026-10-26
@@ -10962,12 +11900,12 @@ The uncomfortable summary: the most widely deployed code paths are not the ones 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="106" type="security-research-post">
+<DOCUMENT id="107" type="security-research-post">
 <FRONTMATTER>
 TITLE      : PHP2Shell: The Fatal-Error Bug That Turns a Crashed Request Into a Shell (CVE-2026-109618 / CVE-2026-109619)
 DATE       : 2026-10-23
 URL        : https://garrettstimpson.ca/posts/2026/10/23/php2shell-fatal-error-use-after-free-cve-2026-109618/
-CVE        : CVE-2026-109618, cve-2026-109618, CVE-2026-109619, cve-2026-109619
+CVE        : cve-2026-109618, CVE-2026-109618, cve-2026-109619, CVE-2026-109619
 CATEGORIES : exploits, web, vuln-research
 TAGS       : php, php2shell, cve-2026-109618, cve-2026-109619, use-after-free, rce, memory-safety, patching
 WORD_COUNT : 2195
@@ -11168,12 +12106,12 @@ And a note on how this was found: AI-assisted discovery, coordinated disclosure,
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="107" type="security-research-post">
+<DOCUMENT id="108" type="security-research-post">
 <FRONTMATTER>
 TITLE      : TETRA:BURST and the TEA1 Backdoor: How Police Radio Encryption Was Quietly Downgraded to 32 Bits for Decades
 DATE       : 2026-10-21
 URL        : https://garrettstimpson.ca/posts/2026/10/21/tetra-burst-tea1-backdoor-cve-2022-24402/
-CVE        : CVE-2022-24400, CVE-2022-24401, CVE-2022-24402, cve-2022-24402, CVE-2022-24403, CVE-2022-24404
+CVE        : CVE-2022-24400, CVE-2022-24401, cve-2022-24402, CVE-2022-24402, CVE-2022-24403, CVE-2022-24404
 CATEGORIES : radio-security, cryptography, critical-infrastructure
 TAGS       : tetra, tea1, cve-2022-24402, midnight-blue, cryptography, backdoor, critical-infrastructure, sdr
 WORD_COUNT : 2457
@@ -11372,7 +12310,7 @@ The root cause is the decision to make security a function of secrecy about the 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="108" type="security-research-post">
+<DOCUMENT id="109" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Inside the Infostealer: Agent Garrett, NL-VEIL, and the Cloudflare Vault
 DATE       : 2026-10-21 17:00:00 -0400
@@ -11564,7 +12502,7 @@ That is the capability I want people to see in the film: give the agent a clear 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="109" type="security-research-post">
+<DOCUMENT id="110" type="security-research-post">
 <FRONTMATTER>
 TITLE      : How to Use Agent Garrett: Plans, Automatic Protection and Video Guides
 DATE       : 2026-10-16 09:00:00 -0400
@@ -11693,7 +12631,7 @@ The [public Help library](https://agent.garrettstimpson.ca/help) searches the ne
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="110" type="security-research-post">
+<DOCUMENT id="111" type="security-research-post">
 <FRONTMATTER>
 TITLE      : When Is a Vulnerability Actually Fixed? An Evidence Checklist for Defenders
 DATE       : 2026-10-15
@@ -11815,7 +12753,7 @@ Good closure gives another defender enough information to challenge the conclusi
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="111" type="security-research-post">
+<DOCUMENT id="112" type="security-research-post">
 <FRONTMATTER>
 TITLE      : AGENT GARRETT: Cloud Attack Response
 DATE       : 2026-10-14
@@ -11865,7 +12803,7 @@ If you want to connect Agent Garrett to your own MCP client, [start here]({{ sit
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="112" type="security-research-post">
+<DOCUMENT id="113" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Apache httpd 2.4.69: Twenty CVEs, Three Bug Clusters, and a Rewrite Worth Auditing
 DATE       : 2026-10-13
@@ -11967,12 +12905,12 @@ If you are running httpd in front of the internet, the action item is simple: 2.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="113" type="security-research-post">
+<DOCUMENT id="114" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-65660: The Latest Exploited Microsoft Bug Is One You Already Patched
 DATE       : 2026-10-11
 URL        : https://garrettstimpson.ca/posts/2026/10/11/cve-2026-65660-sharepoint-code-injection-exploited-after-disclosure/
-CVE        : CVE-2026-65660, cve-2026-65660
+CVE        : cve-2026-65660, CVE-2026-65660
 CATEGORIES : exploits, rce
 TAGS       : cve-2026-65660, sharepoint, rce, kev, n-day, patch-tuesday, webshell, viettel
 WORD_COUNT : 1293
@@ -12042,7 +12980,7 @@ The thing I keep coming back to is the label. We spend enormous energy on the wo
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="114" type="security-research-post">
+<DOCUMENT id="115" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Day After: AI Companies Are War-Gaming Their Own Worst Headline
 DATE       : 2026-10-09
@@ -12163,12 +13101,12 @@ The labs are rehearsing the morning after. That is prudent, and it is also a tel
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="115" type="security-research-post">
+<DOCUMENT id="116" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-85880 and CVE-2026-81963: Two Windows Zero-Days Split The Estate, And Both Sides Were Exploited First
 DATE       : 2026-10-07
 URL        : https://garrettstimpson.ca/posts/2026/10/07/cve-2026-85880-alpc-cve-2026-81963-update-stack-zero-days/
-CVE        : cve-2026-81963, CVE-2026-81963, CVE-2026-85880, cve-2026-85880
+CVE        : CVE-2026-81963, cve-2026-81963, cve-2026-85880, CVE-2026-85880
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-85880, cve-2026-81963, alpc, windows-update-stack, privilege-escalation, zero-day, patch-tuesday, kev
 WORD_COUNT : 1635
@@ -12273,7 +13211,7 @@ The thing I keep coming back to is the split. Two zero-days, one release, divide
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="116" type="security-research-post">
+<DOCUMENT id="117" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Nobody Wrote About This: Command Injection in Schneider Electric NetBotz 5
 DATE       : 2026-09-18
@@ -12370,7 +13308,7 @@ The worm got the front pages. The camera in the wiring closet got one line in a 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="117" type="security-research-post">
+<DOCUMENT id="118" type="security-research-post">
 <FRONTMATTER>
 TITLE      : APT-C-60's 2026 Update: SpyGlace Through Proton Drive, mshta, and a Chain Built on Trusted Services
 DATE       : 2026-09-17
@@ -12495,7 +13433,7 @@ No CVE. No patch coming. The fix is deciding, in advance, how much you trust the
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="118" type="security-research-post">
+<DOCUMENT id="119" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Root on the Node Is Root in the Mesh: Spoofing SPIRE Workload Attestation With a Fake Cgroup
 DATE       : 2026-09-16
@@ -12656,12 +13594,12 @@ Root on the node was always game over for the node. The change is that the node 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="119" type="security-research-post">
+<DOCUMENT id="120" type="security-research-post">
 <FRONTMATTER>
 TITLE      : PaperCut's Pre-Auth RCE Hit Hundreds. Patching Is Not Recovery
 DATE       : 2026-09-13
 URL        : https://garrettstimpson.ca/posts/2026/09/13/papercut-preauth-rce-81578-82078/
-CVE        : CVE-2026-81578, cve-2026-81578, cve-2026-82078, CVE-2026-82078
+CVE        : CVE-2026-81578, cve-2026-81578, CVE-2026-82078, cve-2026-82078
 CATEGORIES : exploits, web, rce
 TAGS       : papercut, papercut-ng, papercut-mf, cve-2026-81578, cve-2026-82078, pre-auth-rce, java, database-driver, active-exploitation, greynoise, incident-response
 WORD_COUNT : 2985
@@ -12967,7 +13905,7 @@ The September 10 update fixes PaperCut. It does not fix the seven minutes before
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="120" type="security-research-post">
+<DOCUMENT id="121" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Agent Tesla Doesn't Need VBA to Be Unpatchable. It Needs One Exception
 DATE       : 2026-09-13
@@ -13210,7 +14148,7 @@ The invoice is the story the attacker tells. The Office-to-process handoff is th
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="121" type="security-research-post">
+<DOCUMENT id="122" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Most Malware Is the Same Machine. Persistence Is Where It Gives Itself Away
 DATE       : 2026-09-08
@@ -13433,7 +14371,7 @@ The costume changes. The thing that brings it back does not.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="122" type="security-research-post">
+<DOCUMENT id="123" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Five Security Threats Almost Nobody Is Watching Yet
 DATE       : 2026-09-03
@@ -13664,7 +14602,7 @@ The practical review question is simple: when one layer authenticates a fact, wh
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="123" type="security-research-post">
+<DOCUMENT id="124" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Perfex CRM 3.4.x and Earlier: Unauthenticated to RCE in Three Quiet Steps
 DATE       : 2026-08-18
@@ -14012,7 +14950,7 @@ The boring bugs are the ones that kill you. Patch your Perfex, turn off the migr
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="124" type="security-research-post">
+<DOCUMENT id="125" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-33185 Got Patched, But the Test-Email SSRF Path Is Only Half-Fixed
 DATE       : 2026-08-17
@@ -14168,7 +15106,7 @@ Each one is a small change. Together they close the gap that the CVE-2026-33185 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="125" type="security-research-post">
+<DOCUMENT id="126" type="security-research-post">
 <FRONTMATTER>
 TITLE      : When pip install Steals Every SSH Key in Your Agent Through Docker BuildKit
 DATE       : 2026-08-04
@@ -14295,7 +15233,7 @@ Until then, treat `--mount=type=ssh` the way you would treat pasting your privat
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="126" type="security-research-post">
+<DOCUMENT id="127" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-66066: Reading a Rails Server's Environment Through an Uploaded 'Image'
 DATE       : 2026-08-04
@@ -14420,7 +15358,7 @@ Upgrading to 8.1.3.1 closes it. The part worth remembering is the shape of the a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="127" type="security-research-post">
+<DOCUMENT id="128" type="security-research-post">
 <FRONTMATTER>
 TITLE      : shellDojo is live — train like they're already inside
 DATE       : 2026-08-03
@@ -14497,7 +15435,7 @@ If any of that sounds like your kind of Friday, the range is live at [shell-dojo
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="128" type="security-research-post">
+<DOCUMENT id="129" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CXL Memory — Disaggregated RAM with No Security Model
 DATE       : 2026-08-02
@@ -14809,7 +15747,7 @@ CXL is the future of data center memory. It's also a future where your data live
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="129" type="security-research-post">
+<DOCUMENT id="130" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Three Obscure Hardware Attack Vectors You've Never Heard Of
 DATE       : 2026-07-30
@@ -14876,7 +15814,7 @@ Each of these is obscure in its own way — but all three are real, weaponizable
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="130" type="security-research-post">
+<DOCUMENT id="131" type="security-research-post">
 <FRONTMATTER>
 TITLE      : RowPress — When Leaving a DRAM Row Open Longer Causes Bit Flips (The Rowhammer Evolution Nobody Patched)
 DATE       : 2026-07-30
@@ -15115,7 +16053,7 @@ RowPress is that root cause exposed. And as of DDR5's third generation, it remai
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="131" type="security-research-post">
+<DOCUMENT id="132" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Platypus — Recovering AES Keys by Reading a Linux File (The RAPL Power Side Channel Nobody Knows About)
 DATE       : 2026-07-29
@@ -15357,7 +16295,7 @@ The Platypus attack is not the last power side channel. It is the first of a gen
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="132" type="security-research-post">
+<DOCUMENT id="133" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Ghost Disk — NVMe SSD Controller Firmware Rootkits and the Persistent Implant Nobody Is Auditing
 DATE       : 2026-07-28
@@ -15625,7 +16563,7 @@ Until then, the most persistent, forensic-resistant implant isn't hiding in your
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="133" type="security-research-post">
+<DOCUMENT id="134" type="security-research-post">
 <FRONTMATTER>
 TITLE      : GhostTouch — Injecting Fake Taps into Capacitive Touchscreens Using Electromagnetic Fields
 DATE       : 2026-07-27
@@ -15810,7 +16748,7 @@ A GhostTouch-class attack could be deployed today and no existing enterprise mob
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="134" type="security-research-post">
+<DOCUMENT id="135" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Light Commands — Laser-Based Audio Injection on Voice-Controllable Systems
 DATE       : 2026-07-26
@@ -15950,7 +16888,7 @@ The Light Commands team published their full paper, video demonstrations, and de
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="135" type="security-research-post">
+<DOCUMENT id="136" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Windows 11 DirectWrite Font Fuzzing — System Service Exception via Kernel Font Driver
 DATE       : 2026-07-26
@@ -16214,7 +17152,7 @@ The difference between a BSOD and a working remote code execution exploit is con
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="136" type="security-research-post">
+<DOCUMENT id="137" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Windows Kernel Object Namespace — Zero Isolation, Zero Audit, Zero Visibility
 DATE       : 2026-07-25
@@ -16399,7 +17337,7 @@ There is no built-in audit tool, no security baseline, no Group Policy, and no W
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="137" type="security-research-post">
+<DOCUMENT id="138" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Intel DCI / USB3-Debug — The $30 Hardware Root That Owns Every Laptop
 DATE       : 2026-07-18
@@ -16626,12 +17564,12 @@ And if you're an attacker reading this — well, you already knew. That's the pr
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="138" type="security-research-post">
+<DOCUMENT id="139" type="security-research-post">
 <FRONTMATTER>
 TITLE      : ColdFusion APSB26-68: Six CVSS 10.0 Flaws and a Two-Hour Exploitation Window
 DATE       : 2026-07-15
 URL        : https://garrettstimpson.ca/posts/2026/07/15/coldfusion-apsb26-68-cvss10-bonanza/
-CVE        : CVE-2026-48276, CVE-2026-48277, CVE-2026-48281, cve-2026-48282, CVE-2026-48282, CVE-2026-48283, CVE-2026-48286, CVE-2026-48316
+CVE        : CVE-2026-48276, CVE-2026-48277, CVE-2026-48281, CVE-2026-48282, cve-2026-48282, CVE-2026-48283, CVE-2026-48286, CVE-2026-48316
 CATEGORIES : exploits, web, vuln-research
 TAGS       : CVE-2026-48282, CVE-2026-48276, CVE-2026-48277, CVE-2026-48281, CVE-2026-48316, CVE-2026-48283, CVE-2026-48286, adobe, coldfusion, RCE, path-traversal, unrestricted-upload, CISA-KEV, watchtowr
 WORD_COUNT : 1994
@@ -16837,12 +17775,12 @@ For defenders running ColdFusion, the playbook is straightforward but requires d
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="139" type="security-research-post">
+<DOCUMENT id="140" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-55200: The Same libssh2 Overflow Came Back to the Same Function
 DATE       : 2026-07-01
 URL        : https://garrettstimpson.ca/posts/2026/07/01/cve-2026-55200-libssh2-transport-read-oob-write/
-CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, CVE-2026-55200, cve-2026-55200
+CVE        : CVE-2019-3855, CVE-2025-15661, CVE-2026-55199, cve-2026-55200, CVE-2026-55200
 CATEGORIES : exploits, supply-chain
 TAGS       : cve-2026-55200, libssh2, ssh, integer-overflow, rce, curl, supply-chain
 WORD_COUNT : 1392
@@ -16931,12 +17869,12 @@ The lesson here isn't "validate your lengths." Everyone already knows that. It's
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="140" type="security-research-post">
+<DOCUMENT id="141" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-31429: KFENCE Breaks the One Assumption skb_kfree_head Relied On
 DATE       : 2026-06-29
 URL        : https://garrettstimpson.ca/posts/2026/06/29/cve-2026-31429-kfence-skb-cross-cache-free/
-CVE        : CVE-2026-31429, cve-2026-31429
+CVE        : cve-2026-31429, CVE-2026-31429
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-31429, kfence, slub, cross-cache, skb, bpf, linux-kernel
 WORD_COUNT : 1370
@@ -17052,12 +17990,12 @@ The thing that stays with me here isn't the corruption. It's that the safer the 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="141" type="security-research-post">
+<DOCUMENT id="142" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-23111: One Flipped Exclamation Mark Gives You the Linux Kernel
 DATE       : 2026-06-22
 URL        : https://garrettstimpson.ca/posts/2026/06/22/cve-2026-23111-nftables-catchall-uaf-lpe/
-CVE        : CVE-2026-23111, cve-2026-23111
+CVE        : cve-2026-23111, CVE-2026-23111
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-23111, nftables, netfilter, use-after-free, lpe, rop, heap-exploitation
 WORD_COUNT : 754
@@ -17124,7 +18062,7 @@ See full writeup at: <https://blog.exodusintel.com/2026/06/08/off-by-exploiting-
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="142" type="security-research-post">
+<DOCUMENT id="143" type="security-research-post">
 <FRONTMATTER>
 TITLE      : RoguePlanet: Coercing Defender Into Writing SYSTEM-Owned Files (CVE-2026-50656)
 DATE       : 2026-06-19
@@ -17223,7 +18161,7 @@ The uncomfortable part is the lesson nobody on the vendor side wants printed. We
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="143" type="security-research-post">
+<DOCUMENT id="144" type="security-research-post">
 <FRONTMATTER>
 TITLE      : The Ghost in the Machine: The Embedded Controller Attack Surface Nobody Is Auditing
 DATE       : 2026-06-18
@@ -17340,12 +18278,12 @@ Here's the detail that keeps me up: virtually every shipping laptop has JTAG or 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="144" type="security-research-post">
+<DOCUMENT id="145" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-20262 Makes It Two: Cisco's SD-WAN Manager Keeps Handing Out Root, and the Timeline Is the Red Flag
 DATE       : 2026-06-16
 URL        : https://garrettstimpson.ca/posts/2026/06/16/cisco-sd-wan-cve-2026-20262/
-CVE        : cve-2026-20182, CVE-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : cve-2026-20182, CVE-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, cve-2026-20262, cve-2026-20245, path-traversal, root, vmanage, zero-day
 WORD_COUNT : 1686
@@ -17430,12 +18368,12 @@ I expect we will find out. Probably sooner than anyone wants.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="145" type="security-research-post">
+<DOCUMENT id="146" type="security-research-post">
 <FRONTMATTER>
 TITLE      : ITScape (CVE-2026-46316): The First In-Kernel KVM/arm64 Guest-to-Host Escape
 DATE       : 2026-06-14
 URL        : https://garrettstimpson.ca/posts/2026/06/14/itscape-kvm-arm64-guest-host-escape-cve-2026-46316/
-CVE        : cve-2026-46316, CVE-2026-46316
+CVE        : CVE-2026-46316, cve-2026-46316
 CATEGORIES : exploits, linux-kernel
 TAGS       : CVE-2026-46316, KVM, arm64, UAF, guest-escape, cloud-security
 WORD_COUNT : 1646
@@ -17566,12 +18504,12 @@ Kim's write-up and PoC are at [github.com/V4bel/ITScape](https://github.com/V4be
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="146" type="security-research-post">
+<DOCUMENT id="147" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-20245: Cisco's Seventh SD-WAN Zero-Day of the Year Hands You Root From the Management Plane
 DATE       : 2026-06-07
 URL        : https://garrettstimpson.ca/posts/2026/06/07/cve-2026-20245-cisco-sdwan-manager-root-rce/
-CVE        : CVE-2026-20127, cve-2026-20182, CVE-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : CVE-2026-20127, cve-2026-20182, CVE-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network-infrastructure
 TAGS       : cisco, sd-wan, command-injection, zero-day, root, mandiant
 WORD_COUNT : 1355
@@ -17647,7 +18585,7 @@ One hard truth to close on. Cisco was blunt that if your logs show abuse, instal
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="147" type="security-research-post">
+<DOCUMENT id="148" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-20230: An Unauthenticated SSRF in Cisco Unified CM That Writes Files and Ends at Root
 DATE       : 2026-06-07
@@ -17721,12 +18659,12 @@ These voice boxes sit quietly in the core of the network, trusted, rarely scanne
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="148" type="security-research-post">
+<DOCUMENT id="149" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-45247: A Magento Cache Plugin Hands You RCE Through One Cookie
 DATE       : 2026-06-06
 URL        : https://garrettstimpson.ca/posts/2026/06/06/cve-2026-45247-mirasvit-cache-warmer-php-object-injection/
-CVE        : cve-2026-45247, CVE-2026-45247
+CVE        : CVE-2026-45247, cve-2026-45247
 CATEGORIES : exploits, web
 TAGS       : CVE-2026-45247, magento, php-object-injection, deserialization, RCE, CWE-502
 WORD_COUNT : 1390
@@ -17812,7 +18750,7 @@ Six thousand stores is the number Sansec could see. Cloudflare and other CDNs hi
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="149" type="security-research-post">
+<DOCUMENT id="150" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2025-48595: The Android Framework Integer Overflow That Spyware Got To First
 DATE       : 2026-06-04
@@ -17894,12 +18832,12 @@ And watch for the second wave. Right now exploitation is limited and targeted. T
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="150" type="security-research-post">
+<DOCUMENT id="151" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2022-0492 Hits KEV: A Four-Year-Old cgroups Bug Is Escaping Containers in the Wild
 DATE       : 2026-06-03
 URL        : https://garrettstimpson.ca/posts/2026/06/03/cve-2022-0492-cgroups-release-agent-kev/
-CVE        : cve-2022-0492, CVE-2022-0492
+CVE        : CVE-2022-0492, cve-2022-0492
 CATEGORIES : exploits, linux
 TAGS       : cve-2022-0492, cgroups, container-escape, release-agent, kubernetes, kev, lpe
 WORD_COUNT : 1367
@@ -17997,7 +18935,7 @@ The lesson I keep coming back to is that "root-only" and "container-only" CVEs d
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="151" type="security-research-post">
+<DOCUMENT id="152" type="security-research-post">
 <FRONTMATTER>
 TITLE      : YellowKey (CVE-2026-45585): A USB Stick, WinRE, and Your BitLocker Key Just Walks Out The Door
 DATE       : 2026-06-02
@@ -18068,7 +19006,7 @@ The thing I keep coming back to is how long this sat there. A whole privileged c
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="152" type="security-research-post">
+<DOCUMENT id="153" type="security-research-post">
 <FRONTMATTER>
 TITLE      : VoidStealer's Debugger Trick: Stealing Chrome's App-Bound Key With a Hardware Breakpoint and Zero Injection
 DATE       : 2026-06-02
@@ -18180,7 +19118,7 @@ VoidStealer is commodity malware that borrowed an elegant idea. The idea is the 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="153" type="security-research-post">
+<DOCUMENT id="154" type="security-research-post">
 <FRONTMATTER>
 TITLE      : GreenPlasma: a SYSTEM shell hiding inside CTFMON, and the half a PoC that ships it
 DATE       : 2026-06-02
@@ -18272,7 +19210,7 @@ Treat GreenPlasma as live. The dangerous half is already public, and the other h
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="154" type="security-research-post">
+<DOCUMENT id="155" type="security-research-post">
 <FRONTMATTER>
 TITLE      : A Go Mirai Variant That Hides Behind cpufreqd
 DATE       : 2026-06-02
@@ -18414,12 +19352,12 @@ This one is not sophisticated. It is a clean example of where commodity Linux ma
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="155" type="security-research-post">
+<DOCUMENT id="156" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-41089: One CLDAP Packet Reboots Your Domain Controller, And Microsoft Said It Was Unlikely
 DATE       : 2026-06-02
 URL        : https://garrettstimpson.ca/posts/2026/06/02/cve-2026-41089-netlogon-cldap-stack-overflow-rce/
-CVE        : CVE-2026-41089, cve-2026-41089
+CVE        : cve-2026-41089, CVE-2026-41089
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-41089, netlogon, cldap, buffer-overflow, active-directory, rce
 WORD_COUNT : 1188
@@ -18507,7 +19445,7 @@ The thing I keep coming back to is the severity call. A network-reachable, unaut
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="156" type="security-research-post">
+<DOCUMENT id="157" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-35616: When the Patch Server Ships the Malware
 DATE       : 2026-06-02
@@ -18598,7 +19536,7 @@ The lesson is not really about Fortinet. It is that your management tooling is y
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="157" type="security-research-post">
+<DOCUMENT id="158" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Infiniti Stealer: ClickFix Meets a Nuitka-Compiled Python Stealer on macOS
 DATE       : 2026-06-01
@@ -18707,12 +19645,12 @@ Sample reference (do not download): [https://www.malwarebytes.com/blog/threat-in
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="158" type="security-research-post">
+<DOCUMENT id="159" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-20817: The WER Service Will Launch SYSTEM Processes For Anyone Who Asks
 DATE       : 2026-06-01
 URL        : https://garrettstimpson.ca/posts/2026/06/01/cve-2026-20817-wer-alpc-svcelevatedlaunch-lpe/
-CVE        : cve-2026-20817, CVE-2026-20817
+CVE        : CVE-2026-20817, cve-2026-20817
 CATEGORIES : exploits, windows
 TAGS       : cve-2026-20817, alpc, privilege-escalation, wer, lpe
 WORD_COUNT : 1111
@@ -18787,12 +19725,12 @@ The clean fix shipped in January. The bug is a reminder that the dangerous part 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="159" type="security-research-post">
+<DOCUMENT id="160" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-0257: Forging GlobalProtect Cookies Because Nobody Signed Them
 DATE       : 2026-06-01
 URL        : https://garrettstimpson.ca/posts/2026/06/01/cve-2026-0257-panos-globalprotect-cookie-forgery/
-CVE        : cve-2026-0257, CVE-2026-0257
+CVE        : CVE-2026-0257, cve-2026-0257
 CATEGORIES : exploits, network-security
 TAGS       : cve-2026-0257, palo-alto, pan-os, globalprotect, authentication-bypass, vpn
 WORD_COUNT : 1371
@@ -18879,7 +19817,7 @@ The lesson here is older than RSA. Encryption is not authentication. If you decr
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="160" type="security-research-post">
+<DOCUMENT id="161" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Evelyn Stealer Ships Inside VS Code Extensions and Hollows grpconv.exe to Steal Your Dev Creds
 DATE       : 2026-05-31
@@ -19028,12 +19966,12 @@ Commodity stealer, clever delivery. The part that should stick with you is the a
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="161" type="security-research-post">
+<DOCUMENT id="162" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-43121: The io_uring ZCRX Race Nobody Should Hype, And Nobody Should Ignore
 DATE       : 2026-05-31
 URL        : https://garrettstimpson.ca/posts/2026/05/31/cve-2026-43121-io-uring-zcrx-freelist-race-lpe/
-CVE        : CVE-2026-43121, cve-2026-43121
+CVE        : cve-2026-43121, CVE-2026-43121
 CATEGORIES : exploits, linux-kernel
 TAGS       : io_uring, zcrx, race-condition, lpe, cve-2026-43121, heap-corruption
 WORD_COUNT : 1371
@@ -19125,7 +20063,7 @@ One last thing. The bug was found in code that exists purely to go faster. ZCRX,
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="162" type="security-research-post">
+<DOCUMENT id="163" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-34926: Turning Apex One Into Your Malware Distribution Channel
 DATE       : 2026-05-31
@@ -19200,12 +20138,12 @@ The uncomfortable part is that the security product is the trusted delivery chan
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="163" type="security-research-post">
+<DOCUMENT id="164" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Fragnesia (CVE-2026-46300): The Bug the Dirty Frag Patch Woke Up
 DATE       : 2026-05-30
 URL        : https://garrettstimpson.ca/posts/2026/05/30/fragnesia-cve-2026-46300-skb-coalesce-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux-kernel
 TAGS       : cve-2026-46300, fragnesia, page-cache, xfrm, espintcp, lpe
 WORD_COUNT : 1531
@@ -19325,7 +20263,7 @@ The pattern underneath all of this. Dirty Pipe, Copy Fail, Dirty Frag, now Fragn
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="164" type="security-research-post">
+<DOCUMENT id="165" type="security-research-post">
 <FRONTMATTER>
 TITLE      : DonutLoader Wraps ValleyRAT in an Inno Setup Shell and the Payload Never Touches Disk
 DATE       : 2026-05-30
@@ -19449,7 +20387,7 @@ This sample is not novel research. Donut has been around for years and ValleyRAT
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="165" type="security-research-post">
+<DOCUMENT id="166" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CIFSwitch: When the Root Helper Walks Into Your Namespace
 DATE       : 2026-05-30
@@ -19530,7 +20468,7 @@ Patch when your distro ships the kernel update. Until then, decide whether any g
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="166" type="security-research-post">
+<DOCUMENT id="167" type="security-research-post">
 <FRONTMATTER>
 TITLE      : SHub Reaper Lives On: MacSync Shell Script Drops on MalwareBazaar Today
 DATE       : 2026-05-29
@@ -19714,7 +20652,7 @@ MITRE ATT&CK: T1059.002 (AppleScript), T1555 (Credentials from Password Stores),
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="167" type="security-research-post">
+<DOCUMENT id="168" type="security-research-post">
 <FRONTMATTER>
 TITLE      : MiniPlasma: The 2020 Windows Bug That Never Actually Died
 DATE       : 2026-05-29
@@ -19819,7 +20757,7 @@ The gap between Forshaw's 2020 report and today is a good reminder that "patched
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="168" type="security-research-post">
+<DOCUMENT id="169" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Lumma Stealer Is Back, and Now It's Using Windows Terminal Against You
 DATE       : 2026-05-29
@@ -19995,12 +20933,12 @@ The bigger picture: according to Microsoft's 2025 Digital Defense Report, ClickF
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="169" type="security-research-post">
+<DOCUMENT id="170" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Fragnesia (CVE-2026-46300): The Linux Kernel LPE That Crawled Out of the Dirty Frag Patch
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/fragnesia-cve-2026-46300-linux-kernel-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43284, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43284, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : CVE-2026-46300, linux-kernel, LPE, page-cache, ESP-in-TCP, XFRM, PoC
 WORD_COUNT : 1777
@@ -20170,12 +21108,12 @@ Patch, blacklist the modules, watch your namespace usage. And check back.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="170" type="security-research-post">
+<DOCUMENT id="171" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-2005: A 20-Year-Old PostgreSQL pgcrypto Bug Just Got a Public RCE PoC
 DATE       : 2026-05-29
 URL        : https://garrettstimpson.ca/posts/2026/05/29/cve-2026-2005-postgresql-pgcrypto-heap-overflow-rce/
-CVE        : cve-2026-2005, CVE-2026-2005
+CVE        : CVE-2026-2005, cve-2026-2005
 CATEGORIES : exploits, database
 TAGS       : CVE-2026-2005, postgresql, pgcrypto, heap-overflow, RCE, PoC
 WORD_COUNT : 1553
@@ -20315,7 +21253,7 @@ We're going to see a lot more of this pattern.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="171" type="security-research-post">
+<DOCUMENT id="172" type="security-research-post">
 <FRONTMATTER>
 TITLE      : ClearFake Drops a Go-Compiled DLL That Unhooks ntdll to Blind Your EDR
 DATE       : 2026-05-29
@@ -20545,7 +21483,7 @@ The larger ClearFake picture: the campaign now distributes Lumma Stealer, Vidar 
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="172" type="security-research-post">
+<DOCUMENT id="173" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Signed and Delivered: How Threat Actors Weaponize Legitimate ScreenConnect Installers
 DATE       : 2026-05-28
@@ -20680,7 +21618,7 @@ Two samples this morning. Same reporter. Same technique. This campaign is not sl
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="173" type="security-research-post">
+<DOCUMENT id="174" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Prometei Is Back on Linux and Its UPX Trick Is Clever
 DATE       : 2026-05-28
@@ -20897,7 +21835,7 @@ The campaign is active. The technique is reproducible across new variants. Worth
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="174" type="security-research-post">
+<DOCUMENT id="175" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-40369: One Syscall, Any Sandbox, Full SYSTEM
 DATE       : 2026-05-28
@@ -21018,7 +21956,7 @@ Apply the patch. Check your builds. The full exploit code is public.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="175" type="security-research-post">
+<DOCUMENT id="176" type="security-research-post">
 <FRONTMATTER>
 TITLE      : RemusStealer on MalwareBazaar Today: Go Injector, Blockchain C2, and the ABE Bypass Chrome Still Can't Stop
 DATE       : 2026-05-27
@@ -21217,12 +22155,12 @@ MITRE ATT&CK coverage for this sample: T1027 (MBA string obfuscation), T1055 (pr
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="176" type="security-research-post">
+<DOCUMENT id="177" type="security-research-post">
 <FRONTMATTER>
 TITLE      : DirtyDecrypt (CVE-2026-31635): How a Missing COW Guard in rxgk_decrypt_skb Hands You Root
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/dirtydecrypt-cve-2026-31635-rxgk-linux-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, CVE-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux
 TAGS       : cve-2026-31635, dirtydecrypt, linux-kernel, lpe, kubernetes, rxgk, page-cache, poc
 WORD_COUNT : 1682
@@ -21388,7 +22326,7 @@ The thing that stands out about this whole "Dirty" family, Copy Fail, Dirty Frag
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="177" type="security-research-post">
+<DOCUMENT id="178" type="security-research-post">
 <FRONTMATTER>
 TITLE      : DarkTortilla Wraps DarkCloud: How a .NET Crypter Hides a Credential Stealer in a Fake Quotation Email
 DATE       : 2026-05-27
@@ -21552,7 +22490,7 @@ Practically speaking, this family is not going anywhere. DarkTortilla has been d
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="178" type="security-research-post">
+<DOCUMENT id="179" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-46333: How One ptrace Window Leaks Your SSH Keys
 DATE       : 2026-05-27
@@ -21660,7 +22598,7 @@ Check your kernel version. Patch if you haven't.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="179" type="security-research-post">
+<DOCUMENT id="180" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-42945: NGINX Rift, an 18-Year Heap Overflow With a Working RCE Chain
 DATE       : 2026-05-27
@@ -21822,12 +22760,12 @@ The full advisory is at F5's security portal (K000161019). Fixed packages are av
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="180" type="security-research-post">
+<DOCUMENT id="181" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-31431: Copy Fail — 732 Bytes to Root on Every Major Linux Distro
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-31431-copy-fail-linux-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-46300, CVE-2026-46300
+CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, CVE-2026-46300, cve-2026-46300
 CATEGORIES : kernel, lpe, linux, cve
 TAGS       : CVE-2026-31431, linux, kernel, privilege-escalation, AF_ALG, page-cache, container-escape, cloud
 WORD_COUNT : 1664
@@ -22057,12 +22995,12 @@ rmmod algif_aead 2>/dev/null
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="181" type="security-research-post">
+<DOCUMENT id="182" type="security-research-post">
 <FRONTMATTER>
 TITLE      : CVE-2026-20182: How a Missing vHub Verification Path Handed Nation-State Actors Admin on Cisco SD-WAN
 DATE       : 2026-05-27
 URL        : https://garrettstimpson.ca/posts/2026/05/27/cve-2026-20182-cisco-sdwan-vhub-auth-bypass/
-CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, cve-2026-20182, CVE-2026-20182, cve-2026-20245, CVE-2026-20245, CVE-2026-20262, cve-2026-20262
+CVE        : CVE-2022-20775, CVE-2026-20122, CVE-2026-20127, CVE-2026-20128, CVE-2026-20133, CVE-2026-20182, cve-2026-20182, CVE-2026-20245, cve-2026-20245, CVE-2026-20262, cve-2026-20262
 CATEGORIES : exploits, network
 TAGS       : cve-2026-20182, cisco, sd-wan, auth-bypass, uat-8616, apt, netconf, dtls, cisa-kev
 WORD_COUNT : 1582
@@ -22191,12 +23129,12 @@ The thing about CVE-2026-20182 is that Rapid7 found it by looking harder at a su
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="182" type="security-research-post">
+<DOCUMENT id="183" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Dirty Frag: Deterministic Root in Every Major Linux Distro
 DATE       : 2026-05-26
 URL        : https://garrettstimpson.ca/posts/2026/05/26/dirty-frag-linux-kernel-lpe/
-CVE        : cve-2026-31431, CVE-2026-31431, cve-2026-31635, CVE-2026-31635, cve-2026-43284, CVE-2026-43284, CVE-2026-43500, cve-2026-43500, cve-2026-46300, CVE-2026-46300
+CVE        : CVE-2026-31431, cve-2026-31431, CVE-2026-31635, cve-2026-31635, cve-2026-43284, CVE-2026-43284, CVE-2026-43500, cve-2026-43500, CVE-2026-46300, cve-2026-46300
 CATEGORIES : exploits, linux, lpe
 TAGS       : cve, dirty-frag, kernel, ipsec, rxrpc, privilege-escalation, page-cache
 WORD_COUNT : 1157
@@ -22304,7 +23242,7 @@ Patch. Then ask why your review process didn't catch it either.
 
 --------------------------------------------------------------------------------
 
-<DOCUMENT id="183" type="security-research-post">
+<DOCUMENT id="184" type="security-research-post">
 <FRONTMATTER>
 TITLE      : Living Off the Land in 2026: The Techniques EDR Still Misses
 DATE       : 2026-05-25
@@ -22462,5 +23400,5 @@ The defense answer isn't more signatures. It's behavioral baselining, parent-chi
 --------------------------------------------------------------------------------
 
 ================================================================================
-END OF CORPUS — 183 documents — 2026-12-24T18:19:13Z
+END OF CORPUS — 184 documents — 2026-12-24T19:21:07Z
 ================================================================================
