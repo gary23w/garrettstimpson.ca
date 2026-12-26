@@ -25,7 +25,7 @@ layout: default
       <p class="hero-community">Watch the latest security investigation on <a href="{{ site.youtube_url | escape }}">YouTube</a>, then <a href="{{ site.discord_url | escape }}">join the conversation on Discord</a>.</p>
       {%- endif -%}
     </div>
-    <figure class="hero-art"><img src="{{ '/assets/img/agent-garrett-portrait.webp' | relative_url }}" alt="Agent Garrett" width="1120" height="840" fetchpriority="high"></figure>
+    <figure class="hero-art"><img src="{{ '/assets/img/agent-garrett-portrait.webp' | relative_url }}" alt="Agent Garrett" width="1120" height="840" fetchpriority="high" decoding="sync"></figure>
   </section>
 
   {%- if page.content != "" -%}{{ content }}{%- endif -%}

@@ -9,9 +9,6 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Geist is self-hosted (@font-face in style.scss); preload the body weight -->
-  <link rel="preload" href="{{ '/assets/fonts/geist-latin-400-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-
   {%- include seo.html -%}
   <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/experience.css' | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -31,16 +28,24 @@
   <script type="module" src="{{ '/assets/js/agent-garrett-popup.js' | relative_url }}?v={{ site.time | date: '%s' }}"
           data-agent-garrett-popup-logo="{{ '/favicon-96x96.png' | relative_url }}?v=29e11fb2f141"></script>
   {% endif %}
+  <!-- The header mark and the five font faces every page shows first are requested with the styles (and after them), so the first paint has them. The fonts are self-hosted (@font-face in style.scss). -->
+  <link rel="preload" href="{{ '/assets/img/agent-garrett-logo-144.webp' | relative_url }}" as="image" type="image/webp" fetchpriority="high">
+  {%- assign first_fonts = "geist-latin-400-normal,geist-latin-900-normal,jetbrains-mono-latin-700-normal,jetbrains-mono-latin-400-normal,geist-latin-700-normal" | split: "," -%}
+  {%- for font in first_fonts %}
+  <link rel="preload" href="{{ '/assets/fonts/' | append: font | append: '.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {%- endfor %}
 </head>
 
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div id="read-progress" aria-hidden="true"></div>
+  {%- comment -%} The page background is in the markup so the first paint has it. color-mode.js adds it only where it is missing. {%- endcomment %}
+  {% include digital-storm.html %}
 
   <!-- ============ HEADER ============ -->
   <header class="site-header" role="banner">
     <div class="wrapper has-color-toggle">
-      <a class="site-title" rel="author" href="{{ "/" | relative_url }}"><img src="{{ '/assets/img/agent-garrett-logo.png' | relative_url }}" alt="" width="44" height="44"><span><strong>{{ site.title | escape }}</strong><small>Vulnerability research</small></span></a>
+      <a class="site-title" rel="author" href="{{ "/" | relative_url }}"><img src="{{ '/assets/img/agent-garrett-logo-144.webp' | relative_url }}" alt="" width="44" height="44" fetchpriority="high" decoding="sync"><span><strong>{{ site.title | escape }}</strong><small>Vulnerability research</small></span></a>
 
       <button type="button" class="color-mode-toggle" data-color-mode-toggle data-static-color-mode aria-label="Switch color mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="color-mode-label"><span class="mode-dark">Dark</span><span class="mode-light">Light</span></span></button>
 
@@ -88,7 +93,7 @@
     <div class="wrapper">
       <div class="footer-grid">
         <div class="footer-brand">
-          <img src="{{ '/assets/img/agent-garrett-logo.png' | relative_url }}" alt="" width="72" height="72" loading="lazy">
+          <img src="{{ '/assets/img/agent-garrett-logo-144.webp' | relative_url }}" alt="" width="72" height="72" loading="lazy">
           <span class="p-name">{{ site.author.name | escape }}</span>
           {%- if site.email -%}<a class="u-email" href="mailto:{{ site.email }}">{{ site.email }}</a>{%- endif -%}
           <p>All research for educational &amp; defensive purposes.</p>
@@ -141,5 +146,6 @@
     <div class="copy-dialog-actions"><button class="research-button" type="button" data-select-copy>Select text</button><form method="dialog"><button class="research-button" type="submit">Done</button></form></div>
   </dialog>
   <script type="module" src="{{ '/assets/js/site-controls.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script type="module" src="{{ '/assets/js/digital-storm.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </body>
 </html>

@@ -4,18 +4,23 @@
 @import "minima";
 
 /* JetBrains Mono, self-hosted latin subset (SIL OFL 1.1, assets/fonts/OFL.txt; files from @fontsource/jetbrains-mono 5.3.0) */
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 300; font-display: swap; src: url('/assets/fonts/jetbrains-mono-latin-300-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('/assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'JetBrains Mono'; font-style: italic; font-weight: 400; font-display: swap; src: url('/assets/fonts/jetbrains-mono-latin-400-italic.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 300; font-display: block; src: url('/assets/fonts/jetbrains-mono-latin-300-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: block; src: url('/assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: block; src: url('/assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: italic; font-weight: 400; font-display: block; src: url('/assets/fonts/jetbrains-mono-latin-400-italic.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
 /* Geist, the reading face shared with agentgarrett (SIL OFL 1.1, assets/fonts/OFL-Geist.txt) */
-@font-face { font-family: 'Geist'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/geist-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Geist'; font-style: normal; font-weight: 700; font-display: swap; src: url('/assets/fonts/geist-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Geist'; font-style: normal; font-weight: 900; font-display: swap; src: url('/assets/fonts/geist-latin-900-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
-/* Arial scaled to Geist's measured width and line box, so the web-font swap does not rewrap lines (CLS). */
-@font-face { font-family: 'Geist Fallback'; font-weight: 400 700; src: local('Arial'); size-adjust: 102.4%; ascent-override: 98.6%; descent-override: 28.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 400; font-display: block; src: url('/assets/fonts/geist-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 700; font-display: block; src: url('/assets/fonts/geist-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 900; font-display: block; src: url('/assets/fonts/geist-latin-900-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Text waits for its own font (font-display: block): it is never drawn in a fallback face and then redrawn.
+   Until the font arrives the line boxes are laid out with Arial scaled to Geist's measured width and line box, one face per weight, so nothing moves when it does. */
+@font-face { font-family: 'Geist Fallback'; font-weight: 400; src: local('Arial'); size-adjust: 102.4%; ascent-override: 98.6%; descent-override: 28.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Geist Fallback'; font-weight: 700; src: local('Arial Bold'), local('Arial'); size-adjust: 101.8%; ascent-override: 99.2%; descent-override: 28.5%; line-gap-override: 0%; }
 @font-face { font-family: 'Geist Fallback'; font-weight: 900; src: local('Arial Bold'), local('Arial'); size-adjust: 107.2%; ascent-override: 94.2%; descent-override: 27.1%; line-gap-override: 0%; }
+/* Courier New has JetBrains Mono's 0.6em advance; given its line box too, inline code and labels keep their height. */
+@font-face { font-family: 'JetBrains Mono Fallback'; font-weight: 400; src: local('Courier New'); ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+@font-face { font-family: 'JetBrains Mono Fallback'; font-weight: 700; src: local('Courier New Bold'), local('Courier New'); ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
 
 /* ============================================================
    GARRETT STIMPSON RESEARCH
@@ -41,8 +46,8 @@
   --text:         #d4d4d4;
   --text-muted:   #a3a3a3;
   --text-faint:   #8a8a8a;
-  /* Fallbacks with JetBrains Mono's 0.6em advance come first, so the web-font swap does not rewrap lines (CLS). */
-  --font-mono:    'JetBrains Mono', 'Fira Code', 'Courier New', 'Cascadia Code', monospace;
+  /* Fallbacks with JetBrains Mono's 0.6em advance come first, so lines keep their breaks when the web font arrives. */
+  --font-mono:    'JetBrains Mono', 'JetBrains Mono Fallback', 'Fira Code', 'Courier New', 'Cascadia Code', monospace;
   --font-sans:    'Geist', 'Geist Fallback', Arial, sans-serif;
   /* Paragraphs, lists and code blocks share one reading width. */
   --measure:      740px;
@@ -145,6 +150,8 @@ body {
 
 /* --- Nav: desktop --- */
 .site-nav { position: relative !important; }
+/* The theme switch uses the same fallback order as the rest of the header, so it keeps its width while the font loads. */
+:root .site-header button.color-mode-toggle { font-family: var(--font-mono) !important; }
 .nav-toggle { display: none !important; }
 .nav-toggle .ico-close { display: none !important; }
 .nav-toggle path { stroke: var(--green) !important; }
@@ -469,7 +476,7 @@ table tr:nth-child(even),
 }
 .footer-brand { display: grid; justify-items: start; align-content: start; gap: 12px; min-width: 0; }
 .footer-brand img { display: block; width: 72px; height: 72px; object-fit: contain; }
-.footer-brand p { margin: 0 !important; max-width: 34ch; color: var(--text-muted) !important; font-size: 14px; line-height: 1.6; }
+.footer-brand p { margin: 0 !important; max-width: calc(34 * 0.663em); color: var(--text-muted) !important; font-size: 14px; line-height: 1.6; }
 .footer-brand .p-name { color: var(--heading) !important; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .site-footer ul { list-style: none !important; margin: 0 !important; padding: 0 !important; }
 .site-footer li { margin: 0 !important; }
@@ -556,11 +563,13 @@ table tr:nth-child(even),
   border-bottom: 1px solid var(--border) !important;
 }
 .hero-copy { min-width: 0; padding: 64px 0; align-self: center; }
+/* Reading widths are a character count times 0.663em, the width of Geist's 0. Written in ch they would follow
+   whichever font is loaded, and the block would change width and re-wrap when the web font arrives. */
 .hero-title {
   font-size: clamp(48px, 6.4vw, 84px) !important; line-height: .98 !important; letter-spacing: -0.055em !important;
   margin: 0 0 24px 0 !important; padding: 0 !important;
 }
-.hero-desc { font-size: 19px !important; line-height: 1.55 !important; margin: 0 0 20px 0 !important; max-width: 52ch !important; }
+.hero-desc { font-size: 19px !important; line-height: 1.55 !important; margin: 0 0 20px 0 !important; max-width: calc(52 * 0.663em) !important; }
 h2.hero-meta {
   display: flex !important; flex-wrap: wrap !important; gap: 4px 20px !important; margin: 0 0 32px !important;
   font: 400 13px/1.6 var(--font-mono) !important; letter-spacing: 0 !important; color: var(--text-muted) !important;
@@ -579,7 +588,7 @@ h2.hero-meta {
 .post-card-title { font-size: 25px !important; line-height: 1.22 !important; letter-spacing: -0.03em !important; margin: 0 0 10px 0 !important; max-width: 30em; transition: color .15s; }
 .post-card-link:is(:hover, :focus-visible) .post-card-title { color: var(--green) !important; }
 html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-card-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
-.post-card-excerpt { color: var(--text) !important; font-size: 16px !important; line-height: 1.6 !important; max-width: 74ch; margin: 0 !important; }
+.post-card-excerpt { color: var(--text) !important; font-size: 16px !important; line-height: 1.6 !important; max-width: calc(74 * 0.663em); margin: 0 !important; }
 .post-tags { display: flex !important; flex-wrap: wrap !important; gap: 4px 16px !important; }
 .post-card .post-tags { margin-top: 12px; }
 .tag { color: var(--text-muted) !important; font: 400 12px/1.6 var(--font-mono) !important; }
@@ -675,7 +684,7 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 .error-404 { display: grid; justify-items: start; padding: 32px 0 !important; }
 .error-404 .err-mark { display: block; width: 120px; height: 120px; margin-bottom: 24px; object-fit: contain; }
 .error-404 h1 { font-size: clamp(40px, 7vw, 76px) !important; margin: 0 0 16px !important; }
-.error-404 .err-msg { font-size: 18px; max-width: 50ch !important; margin: 0 0 28px !important; }
+.error-404 .err-msg { font-size: 18px; max-width: calc(50 * 0.663em) !important; margin: 0 0 28px !important; }
 .error-404 .err-actions { display: flex !important; gap: 12px !important; flex-wrap: wrap !important; }
 
 .post-toc { max-width: var(--measure) !important; margin: 0 0 40px 0 !important; padding: 0 0 24px !important; border-bottom: 1px solid var(--border) !important; font-size: 15px !important; }
@@ -737,7 +746,7 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 .hero-discord, .err-btn, .mcp-action:not(.primary) { color: var(--green) !important; background: transparent !important; }
 :is(.hero-discord, .err-btn, .mcp-action:not(.primary)):hover { color: var(--bg) !important; background: var(--green) !important; }
 .hero-scan-link { display: inline-flex !important; align-items: center; justify-content: center; min-height: 48px; color: var(--green) !important; font: 700 14px/1.4 var(--font-mono); text-decoration: underline !important; text-underline-offset: .3em !important; }
-.hero-community { margin: 28px 0 0 !important; color: var(--text-muted) !important; font-size: 15px; line-height: 1.65; max-width: 56ch; }
+.hero-community { margin: 28px 0 0 !important; color: var(--text-muted) !important; font-size: 15px; line-height: 1.65; max-width: calc(56 * 0.663em); }
 
 .post-community {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -748,7 +757,7 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 .post-community-copy { min-width: 0; }
 .post-community-label { display: block; color: var(--text-muted) !important; font: 400 13px/1.6 var(--font-mono) !important; }
 .post-community .post-community-title { margin: 4px 0 6px !important; font-size: 25px !important; }
-.post-community-text { margin: 0 !important; font-size: 16px !important; max-width: 60ch; }
+.post-community-text { margin: 0 !important; font-size: 16px !important; max-width: calc(60 * 0.663em); }
 .post-community-cta { flex-shrink: 0; }
 @media screen and (max-width: 600px) {
   .post-community { flex-direction: column; align-items: stretch; }
@@ -760,7 +769,9 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
    ============================================================ */
 .mcp-hero { margin: 0 0 40px !important; padding: 16px 0 40px !important; border-bottom: 1px solid var(--border) !important; }
 .mcp-hero h1 { margin: 0 0 16px !important; font-size: clamp(38px, 6vw, 72px) !important; max-width: 14em; }
-.mcp-hero p { max-width: 60ch; font-size: 18px; }
+.mcp-hero p { max-width: calc(60 * 0.663em); font-size: 18px; }
+/* The kicker is set in the fixed-width face, where a character is 0.6em. */
+.mcp-hero .mcp-kicker { max-width: calc(60 * 0.6em); }
 .mcp-hero p:last-child { margin-bottom: 0 !important; }
 .mcp-page { max-width: 1200px !important; margin: 0 auto !important; }
 .mcp-kicker { margin: 0 0 12px !important; color: var(--text-muted) !important; font: 400 13px/1.6 var(--font-mono) !important; }
@@ -812,7 +823,7 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 /* ============================================================
    TOPIC HUBS
    ============================================================ */
-.topic-intro { margin: 0 !important; font-size: 18px; max-width: 64ch; }
+.topic-intro { margin: 0 !important; font-size: 18px; max-width: calc(64 * 0.663em); }
 .post-content .topic-list { list-style: none !important; max-width: none; margin: 32px 0 0 0 !important; padding: 0 !important; }
 .post-content .topic-list > li { max-width: none; margin: 0 !important; }
 .topic-item { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4px 40px; align-items: baseline; padding: 22px 0 !important; border-top: 1px solid var(--border) !important; }

@@ -32,8 +32,28 @@ layout: default
 
   <div class="post-content">
     {%- include post-toc.html html=content -%}
-    {{ content }}
-    {%- include removal-ad.html -%}
+    {%- comment -%} The promotion goes after the first paragraph of the article while the page is built, so it never moves text that is already on screen. {%- endcomment -%}
+    {%- assign newline = '%0A' | url_decode -%}
+    {%- assign paragraph_start = newline | append: '<p>' -%}
+    {%- assign pieces = newline | append: content | append: newline | split: '</p>' -%}
+    {%- assign ad_placed = false -%}
+    {%- for piece in pieces -%}
+      {{- piece -}}
+      {%- unless forloop.last -%}
+        </p>
+        {%- unless ad_placed -%}
+          {%- assign opened = piece | split: paragraph_start -%}
+          {%- if opened.size > 1 -%}
+            {%- assign words = opened | last | strip_html | strip -%}
+            {%- if words != "" -%}
+              {%- assign ad_placed = true -%}
+              {%- include removal-ad.html -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endunless -%}
+    {%- endfor -%}
+    {%- unless ad_placed -%}{%- include removal-ad.html -%}{%- endunless -%}
   </div>
   <script>
   (function(){
