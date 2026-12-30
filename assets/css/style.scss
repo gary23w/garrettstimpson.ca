@@ -270,7 +270,7 @@ a {
 }
 a:hover { color: var(--green-bright) !important; }
 /* Links inside running text are underlined, so colour is never the only cue. */
-.post-content :is(p, li, td, blockquote) > a:not([class]), .hero-community a, .text-muted a {
+.post-content :is(p, li, td, td > div, blockquote) > a:not([class]), .hero-community a, .text-muted a {
   text-decoration: underline !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 0.2em !important;
@@ -414,35 +414,102 @@ pre code {
 .post-content li { margin-bottom: 8px !important; }
 .post-content li::marker { color: var(--text-muted); }
 
-/* Tables */
+/* Give columns their natural word widths. Until enhancement, a wide table
+   scrolls inside the article, including when scripts are disabled. */
+.post-content > table, .post-content .table-scroll {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 28px 0;
+}
+.post-content .table-scroll:focus-visible { outline: 2px solid var(--blue-accent); outline-offset: 3px; }
 .post-content table {
   width: 100% !important;
+  overflow-wrap: normal;
   border: 0 !important;
   border-collapse: collapse !important;
   font-size: 15px !important;
-  line-height: 1.55 !important;
-  margin: 32px 0 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5 !important;
+  margin-bottom: 0;
 }
+.post-content table thead { background: var(--bg-code); }
 .post-content table th {
   background: transparent !important;
   color: var(--heading) !important;
-  padding: 10px 14px !important;
+  padding: 10px 12px !important;
   border: 0 !important;
   border-bottom: 1px solid var(--border) !important;
   text-align: left !important;
-  font: 700 12px/1.5 var(--font-mono) !important;
+  font: 700 13px/1.45 var(--font-mono) !important;
 }
 .post-content table td {
-  padding: 11px 14px !important;
+  padding: 12px !important;
+  vertical-align: top;
+  text-wrap: balance;
   border: 0 !important;
   border-bottom: 1px solid var(--border-dim) !important;
   color: var(--text) !important;
 }
+.post-content table .keep-together { white-space: nowrap; }
+.post-content table:has(th:nth-child(6)) { font-size: 14px !important; }
+.post-content table:has(th:nth-child(6)) :is(th, td) { padding-inline: 8px !important; }
 table tr:nth-child(even),
 .post-content table tr:nth-child(even),
 .post-content table tr:nth-child(even) td {
   /* minima's light even-row background does not suit either palette */
   background: transparent !important;
+}
+
+/* site-controls.js switches only tables that cannot fit in their column.
+   Keep the real headers available to screen readers and in print. */
+@media screen {
+  .post-content .table-scroll table.stacked {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 15px !important;
+  }
+  .post-content table.stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .post-content table.stacked tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(unquote("min(100%, 320px)"), 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .post-content table.stacked tbody tr {
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--bg) !important;
+  }
+  .post-content table.stacked tbody tr > td {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+    padding: 9px 14px !important;
+    text-align: left !important;
+    white-space: normal;
+  }
+  .post-content table.stacked td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--text-muted);
+    font: 700 12px/1.7 var(--font-mono);
+  }
+  .post-content table.stacked tbody tr > td:first-child {
+    font-weight: 700;
+    background: var(--bg-code) !important;
+  }
+  .post-content table.stacked tbody tr > td:last-child { border-bottom: 0 !important; }
 }
 
 /* Images */
@@ -699,6 +766,8 @@ html[data-color-mode="light"] .post-card-link:is(:hover, :focus-visible) .post-c
 /* Wide screens keep the contents beside the article while it scrolls. */
 @media screen and (min-width: 1160px) {
   .post-content:has(> .post-toc) > :not(.post-toc) { max-width: var(--measure) !important; margin-inline: 0 !important; }
+  /* Use all the space left by the 300px contents list and its 40px gutter. */
+  .post-content:has(> .post-toc) > :is(table, .table-scroll, .guide-plan-table) { max-width: calc(100% - 340px) !important; }
   .post-content > .post-toc {
     float: right; position: sticky; top: 104px; width: 300px; max-height: calc(100dvh - 136px); overflow-y: auto;
     margin: 6px 0 40px 40px !important; padding: 0 0 0 24px !important; border-bottom: 0 !important; border-left: 1px solid var(--border);

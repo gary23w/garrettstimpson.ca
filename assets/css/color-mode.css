@@ -57,10 +57,17 @@ html[data-color-mode="light"][data-color-styles~="style"]{scrollbar-color:var(--
 :root[data-color-mode="light"][data-color-styles~="style"] .highlight .ne{color:var(--red-alert)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content blockquote{border:none!important;border-left:2px solid var(--green)!important;color:var(--text)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content li::marker{color:var(--text-muted)!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .post-content .table-scroll:focus-visible{outline:2px solid var(--blue-accent)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content table{border:0!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .post-content table thead{background:var(--bg-code)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content table th{background:transparent!important;color:var(--heading)!important;border:0!important;border-bottom:1px solid var(--border)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content table td{border:0!important;border-bottom:1px solid var(--border-dim)!important;color:var(--text)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] table tr:nth-child(even),:root[data-color-mode="light"][data-color-styles~="style"] .post-content table tr:nth-child(even),:root[data-color-mode="light"][data-color-styles~="style"] .post-content table tr:nth-child(even) td{background:transparent!important}
+@media screen{:root[data-color-mode="light"][data-color-styles~="style"] .post-content table.stacked tbody tr{border:1px solid var(--border)!important;background:var(--bg)!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .post-content table.stacked td::before{color:var(--text-muted)!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .post-content table.stacked tbody tr > td:first-child{background:var(--bg-code)!important}
+:root[data-color-mode="light"][data-color-styles~="style"] .post-content table.stacked tbody tr > td:last-child{border-bottom:0!important}
+}
 :root[data-color-mode="light"][data-color-styles~="style"] .post-content img{border:1px solid var(--border)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .site-footer{background:var(--bg)!important;border-top:1px solid var(--border)!important}
 :root[data-color-mode="light"][data-color-styles~="style"] .footer-brand p{color:var(--text-muted)!important}

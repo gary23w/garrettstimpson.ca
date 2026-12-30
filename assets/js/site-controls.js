@@ -16,7 +16,57 @@ export async function copyText(text, clipboard) {
   catch { return false; }
 }
 
+function fitArticleTable(table) {
+  let frame = table.parentElement;
+  if (!frame.matches('.table-scroll, .guide-plan-table')) {
+    frame = document.createElement('div');
+    table.before(frame);
+    frame.append(table);
+  }
+  frame.classList.add('table-scroll');
+
+  // Only a regular, single header row maps unambiguously to one label per cell.
+  // Complex tables keep their native layout and can scroll within the frame.
+  if (table.tHead?.rows.length !== 1 || table.tBodies.length !== 1 || table.tFoot) return;
+  const headers = Array.from(table.tHead.rows[0].cells);
+  const labels = headers.map(cell => cell.textContent.trim());
+  const rows = Array.from(table.tBodies[0].rows);
+  if (labels.some(label => !label) || rows.some(row => row.cells.length !== labels.length) ||
+      table.querySelector('[rowspan], [colspan], tbody th, table')) return;
+
+  headers.forEach((header, index) => {
+    if (labels[index].length <= 10) header.classList.add('keep-together');
+  });
+  for (const row of rows) {
+    for (const cell of row.cells) {
+      cell.dataset.label = labels[cell.cellIndex];
+      const text = cell.textContent.trim();
+      // Keep short identifiers, dates and measurements intact in the column layout.
+      if (/^(?:\S{1,24}|\d[\d.,]* \S{1,10})$/.test(text)) cell.classList.add('keep-together');
+      // Mixed text and inline links must occupy a single grid cell when stacked.
+      if (cell.childNodes.length > 1) {
+        const value = document.createElement('div');
+        value.append(...cell.childNodes);
+        cell.append(value);
+      }
+    }
+  }
+
+  let lastWidth;
+  function fit() {
+    lastWidth = frame.clientWidth;
+    table.classList.remove('stacked');
+    table.classList.toggle('stacked', table.offsetWidth > lastWidth);
+  }
+  new ResizeObserver(() => {
+    if (frame.clientWidth !== lastWidth) fit();
+  }).observe(frame);
+  document.fonts.ready.then(fit);
+}
+
 if (typeof document !== 'undefined') {
+  document.querySelectorAll('.post-content > table, .post-content > :is(.guide-plan-table, .table-scroll) > table').forEach(fitArticleTable);
+
   const feedback = document.getElementById('site-feedback');
   const dialog = document.getElementById('copy-dialog');
   const copyField = document.getElementById('copy-dialog-text');
